@@ -108,32 +108,45 @@ function PortfolioTile({ item, onOpen }) {
 }
 
 /**
- * True Real-Time 3D Circular Orbit Stage:
- * - Continuous 60fps requestAnimationFrame orbital math (sin/cos 3D ring).
- * - Live real-time drag/swipe rotation with momentum inertia + smooth snap to front center.
- * - Responsive 3D radius for Mobile, Tablet, and Desktop.
+ * True Real-Time 3D Cylinder Carousel:
+ * - Rotating 3D drum (`translateZ(-R) rotateY(angle)`), each card positioned radially (`rotateY(i*step) translateZ(R)`).
+ * - `backfaceVisibility: hidden` prevents mirrored backwards cards.
+ * - Center video plays in full and automatically rotates to the next video on `ended`.
+ * - Smooth real-time drag/swipe + inertia + snap to nearest slot.
  */
 function Orbit3DStage({ items, onOpen }) {
   const ringCount = Math.min(items.length, 10);
   const ringItems = useMemo(() => items.slice(0, ringCount), [items, ringCount]);
 
-  const stageRef = useRef(null);
+  const drumRef = useRef(null);
   const cardRefs = useRef([]);
-  const centerVideoRefs = useRef([]);
+  const videoRefs = useRef([]);
 
-  const angleRef = useRef(0); // current continuous angle in degrees
+  const angleRef = useRef(0);
   const targetAngleRef = useRef(0);
   const draggingRef = useRef(false);
   const dragMovedRef = useRef(false);
   const lastXRef = useRef(0);
   const velocityRef = useRef(0);
-  const hoveredRef = useRef(false);
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [radius, setRadius] = useState(460);
 
   const stepDeg = 360 / Math.max(1, ringItems.length);
 
-  // Reset orbit when filter changes
+  // Compute responsive cylinder radius so cards sit cleanly around the 3D drum without overlapping
+  useEffect(() => {
+    const updateRadius = () => {
+      const cardW = window.innerWidth < 640 ? 200 : 250;
+      const gap = window.innerWidth < 640 ? 28 : 44;
+      const r = Math.round(((cardW + gap) / 2) / Math.tan(Math.PI / Math.max(3, ringItems.length)));
+      setRadius(Math.max(240, r));
+    };
+    updateRadius();
+    window.addEventListener('resize', updateRadius);
+    return () => window.removeEventListener('resize', updateRadius);
+  }, [ringItems.length]);
+
   useEffect(() => {
     angleRef.current = 0;
     targetAngleRef.current = 0;
@@ -141,11 +154,12 @@ function Orbit3DStage({ items, onOpen }) {
     setActiveIndex(0);
   }, [ringItems.length, items]);
 
-  // Play only the front-most center video
+  // Play only the front-center video from start when it becomes active
   useEffect(() => {
-    centerVideoRefs.current.forEach((vid, idx) => {
+    videoRefs.current.forEach((vid, idx) => {
       if (!vid) return;
       if (idx === activeIndex) {
+        vid.currentTime = 0;
         vid.play().catch(() => {});
       } else {
         vid.pause();
@@ -153,57 +167,43 @@ function Orbit3DStage({ items, onOpen }) {
     });
   }, [activeIndex, ringItems]);
 
-  // Real-time 60/120fps 3D circular orbit loop
+  // Real-time 60/120fps 3D drum rotation loop
   useEffect(() => {
     if (!ringItems.length) return;
     let rafId = 0;
 
     const tick = () => {
-      const isMobile = window.innerWidth < 640;
-      const radiusX = isMobile ? 145 : window.innerWidth < 1024 ? 250 : 340;
-      const radiusZ = isMobile ? 150 : window.innerWidth < 1024 ? 220 : 280;
-
       if (!draggingRef.current) {
-        // Apply inertia decay then gentle snap / slow idle drift
-        if (Math.abs(velocityRef.current) > 0.05) {
+        if (Math.abs(velocityRef.current) > 0.08) {
           targetAngleRef.current += velocityRef.current;
-          velocityRef.current *= 0.92;
-        } else {
-          // Gentle slow idle orbit when not hovering/dragging
-          if (!hoveredRef.current) {
-            targetAngleRef.current -= 0.12;
+          velocityRef.current *= 0.9;
+          if (Math.abs(velocityRef.current) <= 0.15) {
+            velocityRef.current = 0;
+            targetAngleRef.current = Math.round(targetAngleRef.current / stepDeg) * stepDeg;
           }
         }
         angleRef.current += (targetAngleRef.current - angleRef.current) * 0.12;
       }
 
+      if (drumRef.current) {
+        drumRef.current.style.transform = `translate3d(0, 0, ${-radius}px) rotateY(${angleRef.current.toFixed(2)}deg)`;
+      }
+
+      // Compute which panel is currently facing straight forward (cos closest to +1)
       let bestIdx = 0;
       let bestCos = -2;
-
       for (let i = 0; i < ringItems.length; i++) {
-        const el = cardRefs.current[i];
-        if (!el) continue;
-
-        const deg = angleRef.current + i * stepDeg;
-        const rad = (deg * Math.PI) / 180;
-        const sin = Math.sin(rad);
-        const cos = Math.cos(rad); // +1 = dead front center, -1 = far back
-
+        const worldDeg = angleRef.current + i * stepDeg;
+        const cos = Math.cos((worldDeg * Math.PI) / 180);
         if (cos > bestCos) {
           bestCos = cos;
           bestIdx = i;
         }
-
-        const x = sin * radiusX;
-        const z = cos * radiusZ;
-        const normDepth = (cos + 1) * 0.5; // 0 (back) .. 1 (front)
-        const scale = 0.54 + normDepth * 0.48;
-        const opacity = 0.22 + normDepth * 0.78;
-        const zIndex = Math.round(normDepth * 40) + 10;
-
-        el.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${(deg * 0.55).toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-        el.style.opacity = opacity.toFixed(3);
-        el.style.zIndex = String(zIndex);
+        const el = cardRefs.current[i];
+        if (el) {
+          const vis = Math.max(0.18, (cos + 0.35) / 1.35);
+          el.style.opacity = vis.toFixed(2);
+        }
       }
 
       setActiveIndex((prev) => (prev === bestIdx ? prev : bestIdx));
@@ -212,7 +212,7 @@ function Orbit3DStage({ items, onOpen }) {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [ringItems.length, stepDeg]);
+  }, [ringItems.length, stepDeg, radius]);
 
   if (!ringItems.length) return null;
 
@@ -225,13 +225,13 @@ function Orbit3DStage({ items, onOpen }) {
   };
 
   const stepPrev = () => {
-    const nextIdx = (activeIndex - 1 + ringItems.length) % ringItems.length;
-    snapToIndex(nextIdx);
+    targetAngleRef.current = Math.round(targetAngleRef.current / stepDeg) * stepDeg + stepDeg;
+    velocityRef.current = 0;
   };
 
   const stepNext = () => {
-    const nextIdx = (activeIndex + 1) % ringItems.length;
-    snapToIndex(nextIdx);
+    targetAngleRef.current = Math.round(targetAngleRef.current / stepDeg) * stepDeg - stepDeg;
+    velocityRef.current = 0;
   };
 
   const handlePointerDown = (e) => {
@@ -247,41 +247,44 @@ function Orbit3DStage({ items, onOpen }) {
     const dx = e.clientX - lastXRef.current;
     if (Math.abs(dx) > 3) dragMovedRef.current = true;
     lastXRef.current = e.clientX;
-    const deltaDeg = dx * 0.45;
+    const deltaDeg = dx * 0.32;
     angleRef.current += deltaDeg;
     targetAngleRef.current = angleRef.current;
     velocityRef.current = deltaDeg;
   };
 
   const handlePointerUp = () => {
+    if (!draggingRef.current) return;
     draggingRef.current = false;
+    if (Math.abs(velocityRef.current) <= 0.15) {
+      targetAngleRef.current = Math.round(targetAngleRef.current / stepDeg) * stepDeg;
+    }
   };
 
   return (
     <div className="mt-10 select-none">
       <div
-        ref={stageRef}
-        onMouseEnter={() => {
-          hoveredRef.current = true;
-        }}
-        onMouseLeave={() => {
-          hoveredRef.current = false;
-          draggingRef.current = false;
-        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative mx-auto flex h-[410px] w-full max-w-6xl cursor-grab items-center justify-center overflow-hidden touch-pan-y active:cursor-grabbing sm:h-[510px]"
-        style={{ perspective: '1350px' }}
+        className="relative mx-auto flex h-[380px] w-full max-w-6xl cursor-grab items-center justify-center overflow-x-clip py-8 touch-pan-y active:cursor-grabbing sm:h-[470px]"
+        style={{ perspective: '1400px' }}
       >
         {/* Warm center stage glow */}
-        <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#FF5E14]/18 blur-[90px]" />
+        <div className="pointer-events-none absolute h-72 w-72 rounded-full bg-[#FF5E14]/15 blur-[90px]" />
 
-        {/* Real-Time 3D Orbiting Ring */}
-        <div className="relative flex h-full w-full items-center justify-center preserve-3d">
+        {/* True Rotating 3D Cylinder Drum */}
+        <div
+          ref={drumRef}
+          className="relative flex h-full w-full items-center justify-center preserve-3d will-change-transform"
+          style={{
+            transform: `translate3d(0, 0, ${-radius}px) rotateY(0deg)`,
+          }}
+        >
           {ringItems.map((item, idx) => {
             const isCenter = idx === activeIndex;
+            const panelDeg = idx * stepDeg;
             return (
               <div
                 key={item.id}
@@ -294,21 +297,29 @@ function Orbit3DStage({ items, onOpen }) {
                   else snapToIndex(idx);
                 }}
                 data-cursor={isCenter ? 'play' : 'inspect'}
-                className={`absolute w-[185px] cursor-pointer overflow-hidden rounded-3xl border bg-[#0d0d12] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.8)] will-change-transform sm:w-[250px] sm:p-2.5 ${
+                style={{
+                  transform: `rotateY(${panelDeg}deg) translate3d(0, 0, ${radius}px)`,
+                  backfaceVisibility: 'hidden',
+                  WebkitBackfaceVisibility: 'hidden',
+                }}
+                className={`absolute w-[200px] cursor-pointer overflow-hidden rounded-3xl border bg-[#0d0d12] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.8)] transition-[border-color,box-shadow] duration-300 sm:w-[250px] sm:p-2.5 ${
                   isCenter
-                    ? 'border-[#FF5E14]/80 shadow-[0_0_55px_rgba(255,94,20,0.42)]'
+                    ? 'border-[#FF5E14]/85 shadow-[0_0_55px_rgba(255,94,20,0.42)]'
                     : 'border-white/15'
                 }`}
               >
                 <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#0e0e14]">
                   <video
                     ref={(el) => {
-                      centerVideoRefs.current[idx] = el;
+                      videoRefs.current[idx] = el;
                     }}
                     src={`${assetUrl(item.videoSrc)}#t=0.15`}
                     muted
-                    loop
                     playsInline
+                    autoPlay={isCenter}
+                    onEnded={() => {
+                      if (isCenter) stepNext();
+                    }}
                     preload={isCenter ? 'auto' : 'metadata'}
                     className="pointer-events-none h-full w-full object-cover"
                   />
@@ -347,7 +358,7 @@ function Orbit3DStage({ items, onOpen }) {
 
         <div className="font-mono-tech text-xs text-white/70">
           {String(activeIndex + 1).padStart(2, '0')} / {String(ringItems.length).padStart(2, '0')} •{' '}
-          <span className="text-[#FF7A2F]">Drag to Spin 3D Orbit</span>
+          <span className="text-[#FF7A2F]">Auto-Advances on Finish • Drag to Rotate</span>
         </div>
 
         <button
