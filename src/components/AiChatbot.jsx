@@ -62,7 +62,7 @@ function buildPunjabiReply(rawText) {
   const q = rawText.toLowerCase().trim();
 
   if (/\b(kiwe|kiven|kidaan|kiddan|ki haal|sat sri akal|satsriakal|hello|hi|hey|paaji|veer|veere)\b/.test(q)) {
-    return 'Main bilkul vadiya haan! Tusi dasso kiwe ho? Koi video edit karwana hai ya David da kaam vekhna hai?';
+    return 'Main bilkul vadiya haan! Tusi dasso kiwe ho, sab theek-thaak?';
   }
   if (/\b(kuch hor|hor puch|galat|samjhe nahi|not that)\b/.test(q)) {
     return 'Maaf karna veer! Lagda main galat samajh gaya. Tusi dubara dasso ki puchhna chahunde ho, main bilkul sahi jawab dunga!';
@@ -90,7 +90,7 @@ function buildHinglishReply(rawText) {
     return 'Sorry bhai! Lagta hai pichli baar maine galat samajh liya. Aap dobara batao kya poochhna chahte ho—main bilkul point-to-point jawab dunga!';
   }
   if (/^(hi|hello|hey|namaste|salam|bhai|kaise ho|kya haal|wassup|sup|kiwe)\b/.test(q) || /\b(kaise ho|kya haal)\b/.test(q)) {
-    return 'Main bilkul mast hoon bhai, aap batao kaise ho? Koi video edit karwana hai, portfolio dekhna hai, ya kuch aur poochna hai?';
+    return 'Main bilkul mast hoon bhai! Tum sunao kaise ho, sab badhiya chal raha hai?';
   }
   if (/\b(thank|shukriya|dhanyawad|thanks|mast|badhiya|awesome|acha|achha|sahi)\b/.test(q)) {
     return 'Arey bilkul bhai! Jab bhi koi project discuss karna ho ya kuch aur poochna ho, bas bol dena!';
@@ -123,7 +123,7 @@ function buildNaturalEnglishReply(rawText) {
     return "My bad! I misunderstood your last message. Ask me again in your own words and I'll give you a direct answer!";
   }
   if (/^(hi|hello|hey|yo|sup|wassup|what'?s up|good morning|good evening|good afternoon)\b/.test(q)) {
-    return "Hey there! Great to meet you. I'm Deav—David Banga's studio assistant. Are you looking for a video edit, curious about his AI workflow, or just exploring his reels?";
+    return "Hey there! I'm doing great—how's your day going? Ask me anything you'd like!";
   }
   if (/\b(how are you|who are you|what is your name|your name)\b/.test(q)) {
     return "I'm Deav, David Banga's AI studio assistant! I'm doing great and ready to help you explore David's edits, color & sound lab, or start a new project.";
@@ -256,13 +256,65 @@ export default function AiChatbot() {
     setMessages((prev) => [...prev, { role: 'bot', text: reply }]);
   };
 
+const DEAV_SYSTEM_PROMPT = `You are Deav, a friendly, sharp, natural conversational AI assistant on David Banga's portfolio website.
+Rules:
+1. Reply in the EXACT same language and script the user writes in:
+   - If the user writes in Hinglish (e.g. "kaise ho", "bhai kya scene hai"), reply in natural casual Hinglish.
+   - If the user writes in Roman Punjabi (e.g. "kiwe aa", "kidaan"), reply in natural Roman Punjabi.
+   - If the user writes in Hindi Devanagari, reply in Hindi Devanagari.
+   - If the user writes in English, Spanish, Arabic, etc., reply in that exact language.
+2. Do NOT promote or pitch David in normal casual chat! If someone asks "kaise ho", "tell me a joke", "how to do speed ramp", or any general question, just answer naturally like a real smart friend.
+3. Only share David's details when relevant/asked: Video Editor, Filmmaker & AI Content Creator (Real Estate, Luxury Tiles, Products, Commercial/Cinema Ads, Health & Dietitian, Marketing, Storytelling); tools: DaVinci Resolve, After Effects, Premiere Pro, Photoshop, Higgsfield AI, Claude, ChatGPT; contact: editor.david263@gmail.com; no public pricing (custom-scoped). Keep replies concise (1-3 sentences).`;
+
+async function askRealLLM(history, userText) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7500);
+  try {
+    const res = await fetch('https://text.pollinations.ai/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: 'openai',
+        messages: [
+          { role: 'system', content: DEAV_SYSTEM_PROMPT },
+          ...history.slice(-6).map((m) => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.text,
+          })),
+          { role: 'user', content: userText },
+        ],
+      }),
+    });
+    clearTimeout(timeout);
+    if (res.ok) {
+      const txt = (await res.text()).trim();
+      if (txt && txt.length > 1 && !txt.startsWith('<!DOCTYPE')) {
+        return txt;
+      }
+    }
+  } catch {
+    clearTimeout(timeout);
+  }
+  return null;
+}
+
   const sendMessage = async (text) => {
     const trimmed = text.trim();
     if (!trimmed || typing) return;
 
+    const historySnapshot = messages;
     setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
     setInput('');
     setTyping(true);
+
+    // Try real conversational LLM first; fall back to local multilingual engine if unavailable
+    const llmReply = await askRealLLM(historySnapshot, trimmed);
+    if (llmReply) {
+      setTyping(false);
+      setMessages((prev) => [...prev, { role: 'bot', text: llmReply }]);
+      return;
+    }
 
     const englishFallback = buildNaturalEnglishReply(trimmed);
     const { reply, lang: detectedLang } = await detectAndTranslate(trimmed, englishFallback, lang);
