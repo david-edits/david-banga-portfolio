@@ -10,9 +10,31 @@ const WORKFLOW_ITEMS = [
   { name: 'AI Visual Gen', tag: 'Photoreal Assets', logo: '/logos/chatgpt-teal.jpg' },
 ];
 
-export default function WorkflowMarquee({ reverse = false, label = 'Consistent Production Workflow' }) {
-  const items = [...WORKFLOW_ITEMS, ...WORKFLOW_ITEMS];
+function MarqueeTrack({ keyPrefix }) {
+  const repeated = [...WORKFLOW_ITEMS, ...WORKFLOW_ITEMS];
+  return (
+    <div className="flex shrink-0 items-center gap-6 pr-6">
+      {repeated.map((item, idx) => (
+        <div
+          key={`${keyPrefix}-${item.name}-${idx}`}
+          className="flex shrink-0 items-center gap-3 rounded-full border border-white/10 bg-[#0e0e13]/90 py-1.5 pr-4 pl-2 transition-colors hover:border-[#FF5E14]/50 hover:bg-[#161210]"
+        >
+          <img
+            src={assetUrl(item.logo)}
+            alt={item.name}
+            className="h-8 w-8 rounded-xl object-cover shadow-[0_4px_12px_rgba(0,0,0,0.6)]"
+          />
+          <div className="leading-tight">
+            <div className="text-xs font-semibold text-white">{item.name}</div>
+            <div className="text-[10px] text-white/45">{item.tag}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
+export default function WorkflowMarquee({ reverse = false, label = 'Consistent Production Workflow' }) {
   return (
     <div className="relative w-full overflow-hidden border-y border-white/8 bg-white/[0.015] py-4">
       {/* Warm orange edge glow lines */}
@@ -27,7 +49,7 @@ export default function WorkflowMarquee({ reverse = false, label = 'Consistent P
         </div>
       )}
 
-      {/* Seamless CSS alpha mask so edges fade cleanly into fluid background with zero dark box */}
+      {/* Seamless CSS alpha mask so edges fade cleanly into fluid background */}
       <div
         className="marquee-wrapper relative overflow-hidden"
         style={{
@@ -37,22 +59,8 @@ export default function WorkflowMarquee({ reverse = false, label = 'Consistent P
         }}
       >
         <div className={reverse ? 'animate-marquee-right' : 'animate-marquee-left'}>
-          {items.map((item, idx) => (
-            <div
-              key={`${item.name}-${idx}`}
-              className="mx-3 flex shrink-0 items-center gap-3 rounded-full border border-white/10 bg-[#0e0e13]/90 py-1.5 pr-4 pl-2 transition-colors hover:border-[#FF5E14]/50 hover:bg-[#161210]"
-            >
-              <img
-                src={assetUrl(item.logo)}
-                alt={item.name}
-                className="h-8 w-8 rounded-xl object-cover shadow-[0_4px_12px_rgba(0,0,0,0.6)]"
-              />
-              <div className="leading-tight">
-                <div className="text-xs font-semibold text-white">{item.name}</div>
-                <div className="text-[10px] text-white/45">{item.tag}</div>
-              </div>
-            </div>
-          ))}
+          <MarqueeTrack keyPrefix="a" />
+          <MarqueeTrack keyPrefix="b" />
         </div>
       </div>
     </div>
