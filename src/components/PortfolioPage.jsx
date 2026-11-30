@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Film,
+  GalleryHorizontalEnd,
   LayoutGrid,
   Orbit,
   Play,
@@ -374,6 +375,166 @@ function Orbit3DStage({ items, onOpen }) {
   );
 }
 
+/**
+ * Cinema Coverflow / Filmstrip Deck (3rd View Mode):
+ * - Active video stands tall front-and-center; neighbors angle symmetrically left/right (±38deg).
+ * - Interactive bottom filmstrip scrubber + swipe/drag + auto-advance on end.
+ */
+function CoverflowStage({ items, onOpen }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [dragStartX, setDragStartX] = useState(null);
+  const centerVidRef = useRef(null);
+
+  useEffect(() => {
+    setActiveIdx(0);
+  }, [items]);
+
+  useEffect(() => {
+    if (centerVidRef.current) {
+      centerVidRef.current.currentTime = 0;
+      centerVidRef.current.play().catch(() => {});
+    }
+  }, [activeIdx, items]);
+
+  if (!items.length) return null;
+
+  const total = items.length;
+  const stepPrev = () => setActiveIdx((p) => (p - 1 + total) % total);
+  const stepNext = () => setActiveIdx((p) => (p + 1) % total);
+
+  const handlePointerDown = (e) => setDragStartX(e.clientX);
+  const handlePointerUp = (e) => {
+    if (dragStartX === null) return;
+    const dx = e.clientX - dragStartX;
+    if (dx > 40) stepPrev();
+    else if (dx < -40) stepNext();
+    setDragStartX(null);
+  };
+
+  return (
+    <div className="mt-10 select-none">
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        className="relative mx-auto flex h-[390px] w-full max-w-6xl cursor-grab items-center justify-center overflow-x-clip py-6 touch-pan-y active:cursor-grabbing sm:h-[470px]"
+        style={{ perspective: '1200px' }}
+      >
+        <div className="relative flex h-full w-full items-center justify-center preserve-3d">
+          {items.map((item, idx) => {
+            // Wrap-around relative offset
+            let rel = idx - activeIdx;
+            if (rel > total / 2) rel -= total;
+            if (rel < -total / 2) rel += total;
+            const absRel = Math.abs(rel);
+            if (absRel > 4) return null;
+
+            const isCenter = rel === 0;
+            const tx = isCenter ? 0 : Math.sign(rel) * (135 + (absRel - 1) * 72);
+            const tz = isCenter ? 80 : -absRel * 90;
+            const ry = isCenter ? 0 : Math.sign(rel) * -38;
+            const scale = isCenter ? 1 : Math.max(0.66, 0.86 - (absRel - 1) * 0.08);
+            const opacity = isCenter ? 1 : Math.max(0.25, 0.8 - (absRel - 1) * 0.2);
+
+            return (
+              <div
+                key={item.id}
+                onClick={() => (isCenter ? onOpen(item) : setActiveIdx(idx))}
+                data-cursor={isCenter ? 'play' : 'inspect'}
+                style={{
+                  transform: `translate3d(${tx}px, 0px, ${tz}px) rotateY(${ry}deg) scale(${scale})`,
+                  opacity,
+                  zIndex: 30 - absRel,
+                  transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease',
+                }}
+                className={`absolute w-[210px] cursor-pointer overflow-hidden rounded-3xl border bg-[#0d0d12] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.8)] sm:w-[260px] sm:p-2.5 ${
+                  isCenter
+                    ? 'border-[#FF5E14]/85 shadow-[0_0_55px_rgba(255,94,20,0.42)]'
+                    : 'border-white/15'
+                }`}
+              >
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#0e0e14]">
+                  <video
+                    ref={isCenter ? centerVidRef : undefined}
+                    src={`${assetUrl(item.videoSrc)}#t=0.15`}
+                    muted
+                    playsInline
+                    autoPlay={isCenter}
+                    onEnded={() => {
+                      if (isCenter) stepNext();
+                    }}
+                    preload={absRel <= 1 ? 'auto' : 'metadata'}
+                    className="pointer-events-none h-full w-full object-cover"
+                  />
+
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/80 via-transparent to-transparent" />
+
+                  <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-md sm:top-3 sm:left-3 sm:text-[11px]">
+                    <Film className="h-3 w-3 text-[#FF5E14]" />
+                    {item.niche}
+                  </div>
+
+                  {!isCenter && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/60 text-white backdrop-blur-md sm:h-10 sm:w-10">
+                        <Play className="ml-0.5 h-3.5 w-3.5 fill-white sm:h-4 sm:w-4" />
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Filmstrip Scrubber + Controls */}
+      <div className="mt-4 flex flex-col items-center gap-3">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={stepPrev}
+            aria-label="Previous Reel"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-[#FF5E14] hover:bg-[#FF5E14]/20"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+
+          <div className="font-mono-tech text-xs text-white/70">
+            {String(activeIdx + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} •{' '}
+            <span className="text-[#FF7A2F]">Cinema Coverflow</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={stepNext}
+            aria-label="Next Reel"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition-colors hover:border-[#FF5E14] hover:bg-[#FF5E14]/20"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Interactive Scrubber Track */}
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {items.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveIdx(idx)}
+              aria-label={`Jump to ${item.niche} #${idx + 1}`}
+              className={`h-2 rounded-full transition-all duration-300 ${
+                idx === activeIdx
+                  ? 'w-7 bg-[#FF5E14] shadow-[0_0_12px_rgba(255,94,20,0.8)]'
+                  : 'w-2 bg-white/20 hover:bg-white/45'
+              }`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PortfolioPage({ onGoHome }) {
   const [activeNiche, setActiveNiche] = useState('All');
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'orbit'
@@ -451,8 +612,8 @@ export default function PortfolioPage({ onGoHome }) {
             })}
           </div>
 
-          {/* Grid Scroll vs 3D Orbit Switcher */}
-          <div className="inline-flex self-start rounded-full border border-white/15 bg-[#0c0c10]/85 p-1 backdrop-blur-xl">
+          {/* Grid Scroll vs 3D Orbit vs Coverflow Switcher */}
+          <div className="inline-flex flex-wrap self-start rounded-full border border-white/15 bg-[#0c0c10]/85 p-1 backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
@@ -477,12 +638,26 @@ export default function PortfolioPage({ onGoHome }) {
               <Orbit className="h-3.5 w-3.5" />
               3D Orbit
             </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('coverflow')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                viewMode === 'coverflow'
+                  ? 'bg-[#FF5E14] text-white shadow-[0_0_16px_rgba(255,94,20,0.45)]'
+                  : 'text-white/65 hover:text-white'
+              }`}
+            >
+              <GalleryHorizontalEnd className="h-3.5 w-3.5" />
+              Coverflow
+            </button>
           </div>
         </div>
 
         {/* Active View */}
         {viewMode === 'orbit' ? (
           <Orbit3DStage items={filtered} onOpen={setSelected} />
+        ) : viewMode === 'coverflow' ? (
+          <CoverflowStage items={filtered} onOpen={setSelected} />
         ) : (
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filtered.map((item) => (
