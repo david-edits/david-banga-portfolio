@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { SOCIAL_LINKS } from './data/socials';
 import IntroOverlay from './components/IntroOverlay';
+import SpideyGreeter from './components/SpideyGreeter';
 import AppleCursor from './components/AppleCursor';
 import FluidBackground from './components/FluidBackground';
 import Navbar from './components/Navbar';
@@ -123,6 +124,7 @@ export default function App() {
       {route === '/' && (
         <IntroOverlay onReveal={handleIntroReveal} onDone={handleIntroReveal} />
       )}
+      <SpideyGreeter active={route === '/' && !introBlurred} />
       <FluidBackground />
       <AppleCursor />
       <Navbar currentRoute={route} onNavigate={navigateTo} />
