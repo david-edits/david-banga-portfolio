@@ -51,37 +51,40 @@ export default function SpideyGreeter({ active = true }) {
           : 'transform 820ms cubic-bezier(0.45, 0, 0.75, 0.75)',
         willChange: 'transform',
       }}
-      className="pointer-events-none fixed top-0 left-3 z-[62] flex flex-col items-center select-none sm:left-10"
+      className="pointer-events-none fixed top-0 left-3 z-[62] select-none sm:left-10"
     >
-      {/* Silk Web Strand */}
-      <div className="h-16 w-[1.5px] bg-gradient-to-b from-white/30 via-white/85 to-white sm:h-20" />
+      {/* Wrapper centered strictly on the PNG so the upper web aligns 1:1 with the PNG's own strand */}
+      <div className="relative flex flex-col items-center">
+        {/* Single continuous silk web strand from top edge of screen */}
+        <div className="h-14 w-[1.5px] bg-gradient-to-b from-white/45 via-white/80 to-white/75 sm:h-16" />
 
-      {/* Generated Transparent PNG Mascot with gentle pendulum sway + "Hi!" Bubble */}
-      <div
-        style={{
-          transformOrigin: 'top center',
-          transform: isDown ? 'rotate(0deg)' : 'rotate(-6deg)',
-          transition: 'transform 950ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className="relative -mt-2 flex items-center"
-      >
-        <img
-          src={assetUrl('/spidey-mascot.png')}
-          alt="Toddler Spider Hero Mascot"
-          className="h-28 w-28 object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.85)] sm:h-32 sm:w-32"
-        />
-
+        {/* Generated Transparent PNG Mascot + plain "Hi, buddy" text */}
         <div
           style={{
-            opacity: isDown ? 1 : 0,
-            transform: isDown ? 'scale(1)' : 'scale(0.75)',
-            transition: isDown
-              ? 'opacity 320ms ease 420ms, transform 320ms ease 420ms'
-              : 'opacity 200ms ease, transform 200ms ease',
+            transformOrigin: 'top center',
+            transform: isDown ? 'rotate(0deg)' : 'rotate(-6deg)',
+            transition: 'transform 950ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
-          className="-ml-3 mt-4 rounded-full border border-white/25 bg-white px-2.5 py-1 text-[11px] font-bold text-[#070709] shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+          className="relative -mt-1 flex items-center"
         >
-          Hi! 👋
+          <img
+            src={assetUrl('/spidey-mascot.png')}
+            alt="Toddler Spider Hero Mascot"
+            className="h-28 w-28 object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.85)] sm:h-32 sm:w-32"
+          />
+
+          <span
+            style={{
+              opacity: isDown ? 1 : 0,
+              transform: isDown ? 'translateX(0px)' : 'translateX(-6px)',
+              transition: isDown
+                ? 'opacity 320ms ease 420ms, transform 320ms ease 420ms'
+                : 'opacity 200ms ease, transform 200ms ease',
+            }}
+            className="absolute left-full -ml-2 mt-4 whitespace-nowrap text-[13px] font-semibold tracking-tight text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+          >
+            Hi, buddy
+          </span>
         </div>
       </div>
     </div>
