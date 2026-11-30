@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, Film, Play, Sparkles, X } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import Tilt3DCard from './Tilt3DCard';
@@ -173,41 +174,43 @@ export default function PortfolioPage({ onGoHome }) {
         </div>
       </div>
 
-      {/* Fullscreen Preview Modal */}
-      {selected && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl"
-          onClick={() => setSelected(null)}
-        >
+      {/* Fullscreen Preview Modal (Portaled to document.body so it always centers in viewport) */}
+      {selected &&
+        createPortal(
           <div
-            className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-[#0d0d12] p-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl"
+            onClick={() => setSelected(null)}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-white">{selected.niche}</h3>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            <div
+              className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-[#0d0d12] p-4 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-display text-lg font-bold text-white">{selected.niche}</h3>
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
-            <video
-              ref={modalVideoRef}
-              key={selected.id}
-              src={assetUrl(selected.videoSrc)}
-              controls
-              autoPlay
-              loop
-              playsInline
-              preload="auto"
-              className="max-h-[70vh] w-full rounded-2xl bg-black object-contain"
-            />
-          </div>
-        </div>
-      )}
+              <video
+                ref={modalVideoRef}
+                key={selected.id}
+                src={assetUrl(selected.videoSrc)}
+                controls
+                autoPlay
+                loop
+                playsInline
+                preload="auto"
+                className="max-h-[70vh] w-full rounded-2xl bg-black object-contain"
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

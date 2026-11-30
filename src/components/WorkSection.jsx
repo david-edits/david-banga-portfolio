@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Play, X, Sparkles, Film } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import Tilt3DCard from './Tilt3DCard';
@@ -227,44 +228,46 @@ export default function WorkSection() {
         </div>
       </div>
 
-      {/* Fullscreen Preview Modal */}
-      {selectedProject && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl"
-          onClick={() => setSelectedProject(null)}
-        >
+      {/* Fullscreen Preview Modal (Portaled to document.body so it always centers in viewport) */}
+      {selectedProject &&
+        createPortal(
           <div
-            className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-[#0d0d12] p-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl"
+            onClick={() => setSelectedProject(null)}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-white">
-                {selectedProject.niche}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSelectedProject(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            <div
+              className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-white/15 bg-[#0d0d12] p-4 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-display text-lg font-bold text-white">
+                  {selectedProject.niche}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:bg-white/15"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
-            <video
-              ref={modalVideoRef}
-              key={selectedProject.id}
-              src={assetUrl(selectedProject.videoSrc)}
-              controls
-              autoPlay
-              loop
-              playsInline
-              preload="auto"
-              style={{ filter: selectedProject.filterStyle }}
-              className="max-h-[70vh] w-full rounded-2xl bg-black object-contain"
-            />
-          </div>
-        </div>
-      )}
+              <video
+                ref={modalVideoRef}
+                key={selectedProject.id}
+                src={assetUrl(selectedProject.videoSrc)}
+                controls
+                autoPlay
+                loop
+                playsInline
+                preload="auto"
+                style={{ filter: selectedProject.filterStyle }}
+                className="max-h-[70vh] w-full rounded-2xl bg-black object-contain"
+              />
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
