@@ -4,8 +4,9 @@ import { MessageSquare, X, Send, Sparkles, Bot, Globe } from 'lucide-react';
 const LANGUAGES = [
   { code: 'en', label: 'English', native: 'EN' },
   { code: 'hinglish', label: 'Hinglish', native: 'Hinglish' },
+  { code: 'punjabi-roman', label: 'Punjabi', native: 'Punjabi' },
   { code: 'hi', label: 'Hindi', native: 'हिन्दी' },
-  { code: 'pa', label: 'Punjabi', native: 'ਪੰਜਾਬੀ' },
+  { code: 'pa', label: 'Punjabi (Gurmukhi)', native: 'ਪੰਜਾਬੀ' },
   { code: 'ur', label: 'Urdu', native: 'اردو' },
   { code: 'es', label: 'Spanish', native: 'ES' },
   { code: 'fr', label: 'French', native: 'FR' },
@@ -19,7 +20,8 @@ const LANGUAGES = [
 
 const WELCOME_BY_LANG = {
   en: "Hey! I'm Deav, David Banga's AI studio assistant. Thank you so much for visiting—every frame here is crafted with heart and precision. Talk to me freely in any language!",
-  hinglish: 'Hey! Main Deav hoon, David Banga ka AI studio assistant. Yahan aane ke liye dil se shukriya—aap mujhse Hinglish, Hindi ya kisi bhi language mein baat kar sakte ho!',
+  hinglish: 'Hey! Main Deav hoon, David Banga ka AI studio assistant. Yahan aane ke liye dil se shukriya—aap mujhse Hinglish, Punjabi, Hindi ya kisi bhi language mein baat kar sakte ho!',
+  'punjabi-roman': 'Sat Sri Akal! Main Deav haan, David Banga da AI studio assistant. Tusi mere naal Punjabi, Hinglish ya kise vi language vich khul ke gal kar sakde ho!',
   hi: 'नमस्ते और दिल से स्वागत है! मैं Deav हूँ, David Banga का AI स्टूडियो असिस्टेंट। यहाँ आने के लिए धन्यवाद—मुझसे किसी भी भाषा में खुलकर बात करें!',
   pa: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ Deav ਹਾਂ, David Banga ਦਾ AI ਸਟੂਡੀਓ ਅਸਿਸਟੈਂਟ। ਇੱਥੇ ਆਉਣ ਲਈ ਦਿਲੋਂ ਧੰਨਵਾਦ—ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਭਾਸ਼ਾ ਵਿੱਚ ਗੱਲ ਕਰ ਸਕਦੇ ਹੋ!',
   ur: 'السلام علیکم! میں Deav ہوں، David Banga کا AI اسٹوڈیو اسسٹنٹ۔ آپ مجھ سے کسی بھی زبان میں بات کر سکتے ہیں!',
@@ -27,7 +29,7 @@ const WELCOME_BY_LANG = {
   fr: 'Bonjour et bienvenue ! Je suis Deav, l’assistant studio de David Banga. Parlez-moi librement dans n’importe quelle langue !',
   ar: 'أهلاً وسهلاً بك! أنا Deav، المساعد الذكي لاستوديو David Banga. تحدث معي بحرية بأي لغة!',
   de: 'Hallo und herzlich willkommen! Ich bin Deav, der Studio-Assistent von David Banga. Schreib mir gern in jeder Sprache!',
-  pt: 'Olá e seja bem-vindo! Eu sou o Deav, assistente do estúdio do David Banga. Fale comigo em qualquer idioma!',
+  pt: 'Olá e seja muito bem-vindo! Eu sou o Deav, assistente do estúdio do David Banga. Fale comigo em qualquer idioma!',
   ja: 'ようこそ！David BangaのスタジオAI「Deav」です。どの言語でもお気軽にお話しください！',
   'zh-CN': '您好，欢迎来到 David Banga 的工作室！我是 Deav，请随时用任何语言与我聊天！',
   ko: '환영합니다! 저는 David Banga의 스튜디오 AI Deav입니다. 어떤 언어로든 편하게 이야기해 주세요!',
@@ -40,105 +42,144 @@ const QUICK_PROMPTS = [
   'How can I hire David?',
 ];
 
-function isHinglish(text) {
+function isRomanPunjabi(text) {
+  if (/[\u0900-\u0A7F]/.test(text)) return false;
   const q = text.toLowerCase();
-  if (/[\u0900-\u097F]/.test(text)) return false; // Pure Hindi Devanagari, not Hinglish
-  return /\b(kya|kaise|kaisa|kaisi|hai|hain|ho|hun|hoon|mera|meri|mere|bhai|yaar|karna|karwana|chahiye|batao|bata|kitna|kitne|kahan|kaun|kaunse|kaunsa|aap|tum|main|hum|nahi|nhi|haan|hanji|achha|acha|theek|thik|samjha|bheju|bhejna|lagta|lagega|milega|milegi|walon|wala|wali|aur|se|mein|me|ko|ke|ka|ki|pe|par)\b/.test(
+  return /\b(kiwe|kiven|kidaan|kiddan|ki haal|tusi|tuhada|tuhanu|vekhna|vekh|dass|dasso|paaji|veer|veere|haan|haanji|vadiya|wadia|badiya|karna|karwana|chahida|chahidi|karda|karde|satsriakal|sat sri akal|aa)\b/.test(
     q
   );
+}
+
+function isHinglish(text) {
+  if (/[\u0900-\u097F]/.test(text)) return false;
+  const q = text.toLowerCase();
+  return /\b(kya|kaise|kaisa|kaisi|hai|hain|ho|hun|hoon|mera|meri|mere|maine|mene|tujhe|tumhe|bhai|yaar|karna|karwana|chahiye|batao|bata|kitna|kitne|kahan|kaun|kaunse|kaunsa|aap|tum|main|hum|nahi|nhi|haan|hanji|achha|acha|theek|thik|samjha|samjhe|bheju|bhejna|lagta|lagega|milega|milegi|kuch|aur|pucha|puchha|poochha|puchna|bol|bolo|dekh|dekho|sun|suno|se|mein|me|ko|ke|ka|ki|pe|par)\b/.test(
+    q
+  );
+}
+
+function buildPunjabiReply(rawText) {
+  const q = rawText.toLowerCase().trim();
+
+  if (/\b(kiwe|kiven|kidaan|kiddan|ki haal|sat sri akal|satsriakal|hello|hi|hey|paaji|veer|veere)\b/.test(q)) {
+    return 'Main bilkul vadiya haan! Tusi dasso kiwe ho? Koi video edit karwana hai ya David da kaam vekhna hai?';
+  }
+  if (/\b(kuch hor|hor puch|galat|samjhe nahi|not that)\b/.test(q)) {
+    return 'Maaf karna veer! Lagda main galat samajh gaya. Tusi dubara dasso ki puchhna chahunde ho, main bilkul sahi jawab dunga!';
+  }
+  if (/\b(price|rate|cost|kitne|kitna|paise|budget|fee)\b/.test(q)) {
+    return 'David fixed rate nahi rakhde kyunki har video da style te kaam alag hunda hai. Tusi thalle Contact form bhar do ya editor.david263@gmail.com te mail kar do—oh tuhanu proper timeline te plan dass denge!';
+  }
+  if (/\b(niche|category|kaam|video|real estate|tile|product|cinema|reel|portfolio)\b/.test(q)) {
+    return 'David Real Estate, Luxury Tiles, Products, Commercial te Cinema Ads, Health & Dietitian, Marketing Campaigns te Cinematic Storytelling edit karde ne. Upar Work section ya Portfolio page te 30+ edits vekh sakde ho!';
+  }
+  if (/\b(software|tool|tools|ai|davinci|after effects|premiere|photoshop|higgsfield|claude|chatgpt)\b/.test(q)) {
+    return 'David DaVinci Resolve, After Effects, Premiere Pro te Photoshop de naal Higgsfield AI, Claude te ChatGPT use karde ne!';
+  }
+  if (/\b(hire|contact|mail|email|instagram|behance|linkedin)\b/.test(q)) {
+    return 'Tusi David nu sidha editor.david263@gmail.com te mail kar sakde ho ya thalle Contact form bhar sakde ho!';
+  }
+  return `Samajh gaya! "${rawText.slice(0, 50)}${rawText.length > 50 ? '...' : ''}" baare — David custom video editing, color grading te AI visuals karde ne. Thoda hor detail dasso ya thalle Contact form (editor.david263@gmail.com) te message bhej do!`;
 }
 
 function buildHinglishReply(rawText) {
   const q = rawText.toLowerCase().trim();
 
-  if (/^(hi|hello|hey|namaste|salam|bhai|kaise ho|kya haal|wassup|sup)\b/.test(q)) {
-    return 'Hey! Main bilkul badhiya hoon, aap batao kaise ho? Main Deav hoon, David ka studio assistant. Koi video edit karwana hai ya unka kaam dekhna hai?';
+  // Meta / correction ("maine kuch aur pucha hai", "galat jawab", etc.)
+  if (/\b(kuch aur|aur pucha|pucha hai|galat|wrong|samjhe nahi|nahi samjha|ye nahi)\b/.test(q)) {
+    return 'Sorry bhai! Lagta hai pichli baar maine galat samajh liya. Aap dobara batao kya poochhna chahte ho—main bilkul point-to-point jawab dunga!';
   }
-  if (/(thank|shukriya|dhanyawad|thanks|mast|badhiya|awesome|acha)/.test(q)) {
-    return 'Arey bilkul! Koi bhi video project ho ya sawaal ho, main yahin hoon—jab chaho pooch sakte ho!';
+  if (/^(hi|hello|hey|namaste|salam|bhai|kaise ho|kya haal|wassup|sup|kiwe)\b/.test(q) || /\b(kaise ho|kya haal)\b/.test(q)) {
+    return 'Main bilkul mast hoon bhai, aap batao kaise ho? Koi video edit karwana hai, portfolio dekhna hai, ya kuch aur poochna hai?';
   }
-  if (/(price|pricing|rate|cost|kitna|kitne|paisa|paise|charge|budget|fee)/.test(q)) {
+  if (/\b(thank|shukriya|dhanyawad|thanks|mast|badhiya|awesome|acha|achha|sahi)\b/.test(q)) {
+    return 'Arey bilkul bhai! Jab bhi koi project discuss karna ho ya kuch aur poochna ho, bas bol dena!';
+  }
+  if (/\b(price|pricing|rate|cost|kitna|kitne|paisa|paise|charge|budget|fee)\b/.test(q)) {
     return 'David fixed pricing nahi rakhte kyunki har video ka style, length aur VFX/AI kaam alag hota hai. Aap apni requirement neeche Contact form mein bhej do ya editor.david263@gmail.com par mail kar do—wo aapko exact timeline aur plan bata denge!';
   }
-  if (/(niche|category|kya edit|kis type|real estate|tile|product|health|cinema|commercial|reel|portfolio|kaam)/.test(q)) {
-    return 'David Real Estate, Luxury Tiles, Products, Commercial & Cinema Ads, Health & Dietitian, Marketing Campaigns aur Cinematic Storytelling edits karte hain. Aap upar Work section ya Portfolio page par unke 30+ edits dekh sakte ho!';
+  if (/\b(niche|category|kya edit|kis type|real estate|tile|product|health|cinema|commercial|reel|portfolio|kaam)\b/.test(q)) {
+    return 'David Real Estate, Luxury Tiles, Products, Commercial & Cinema Ads, Health & Dietitian, Marketing Campaigns aur Cinematic Storytelling edits karte hain. Upar Work section ya Portfolio page par unke 30+ edits dekh sakte ho!';
   }
-  if (/(tool|software|app|ai|davinci|after effects|premiere|photoshop|higgsfield|claude|chatgpt|kaunse|use)/.test(q)) {
-    return 'David DaVinci Resolve, After Effects, Premiere Pro aur Photoshop ke saath Higgsfield AI, Claude aur ChatGPT jaise AI tools use karte hain taaki realistic visuals aur high-retention edits ban sakein!';
+  if (/\b(tool|tools|software|app|ai|davinci|after effects|premiere|photoshop|higgsfield|claude|chatgpt|kaunse)\b/.test(q)) {
+    return 'David DaVinci Resolve, After Effects, Premiere Pro aur Photoshop ke saath Higgsfield AI, Claude aur ChatGPT use karte hain taaki realistic visuals aur high-retention edits ban sakein!';
   }
-  if (/(live|lab|color|grade|sound|sfx|audio|mixer|music)/.test(q)) {
+  if (/\b(live|lab|color|grade|grading|sound|sfx|audio|mixer|music)\b/.test(q)) {
     return 'Live Lab section mein jaakar aap left/right swipe karke Raw vs Color Graded video compare kar sakte ho, aur Sound Design ON/OFF ya Dialogue, SFX aur Music bars live adjust kar sakte ho!';
   }
-  if (/(footage|bheju|bhejna|send|upload|drive|revision|sample|time|kitna time|lagega)/.test(q)) {
+  if (/\b(footage|bheju|bhejna|send|upload|drive|revision|sample|time|kitna time|lagega)\b/.test(q)) {
     return 'Aap raw footage Google Drive, Frame.io ya WeTransfer se bhej sakte ho. Delivery time project ke scope pe depend karta hai jo pehle hi confirm ho jaata hai, aur revisions bhi scope ke hisaab se milte hain!';
   }
-  if (/(hire|contact|mail|email|connect|instagram|behance|linkedin|baat)/.test(q)) {
+  if (/\b(hire|contact|mail|email|connect|instagram|behance|linkedin|baat)\b/.test(q)) {
     return 'Aap David ko seedha editor.david263@gmail.com par mail kar sakte ho, neeche Contact form bhar sakte ho, ya Instagram, Behance aur LinkedIn par connect kar sakte ho!';
   }
-  return `Samjha! "${rawText.slice(0, 50)}${rawText.length > 50 ? '...' : ''}" ke baare mein — David custom video editing, color grading, sound design aur AI visuals karte hain. Aap thoda aur detail batao ya neeche Contact form (editor.david263@gmail.com) par message bhej do!`;
+  return `Samjha bhai! "${rawText.slice(0, 50)}${rawText.length > 50 ? '...' : ''}" ke baare mein — aap thoda detail mein batao aapko kya jaanna hai ya kis type ka video chahiye, main turant help karta hoon!`;
 }
 
 function buildNaturalEnglishReply(rawText) {
   const q = rawText.toLowerCase().trim();
 
-  // Greetings & small talk
-  if (/^(hi|hello|hey|yo|sup|wassup|what'?s up|good morning|good evening|good afternoon|namaste|hola|bonjour|salam|sat sri akal)\b/.test(q)) {
-    return "Hey there! Great to meet you. I'm Deav—think of me as David's right-hand studio assistant. Are you looking for a video edit, curious about his AI workflow, or just exploring his reels?";
+  if (/\b(wrong|didn'?t answer|asked something else|not what i asked|misunderstood)\b/.test(q)) {
+    return "My bad! I misunderstood your last message. Ask me again in your own words and I'll give you a direct answer!";
   }
-  if (/(how are you|who are you|what is your name|your name)/.test(q)) {
-    return "I'm Deav, David Banga's AI studio assistant! I'm doing awesome and ready to help you explore David's editing work, color & sound lab, or set up a new video project.";
+  if (/^(hi|hello|hey|yo|sup|wassup|what'?s up|good morning|good evening|good afternoon)\b/.test(q)) {
+    return "Hey there! Great to meet you. I'm Deav—David Banga's studio assistant. Are you looking for a video edit, curious about his AI workflow, or just exploring his reels?";
   }
-  if (/(thank|thanks|thx|appreciate|nice|awesome|cool|great|love it)/.test(q)) {
+  if (/\b(how are you|who are you|what is your name|your name)\b/.test(q)) {
+    return "I'm Deav, David Banga's AI studio assistant! I'm doing great and ready to help you explore David's edits, color & sound lab, or start a new project.";
+  }
+  if (/\b(thank|thanks|thx|appreciate|nice|awesome|cool|great|love it)\b/.test(q)) {
     return "You're so welcome! If you'd like to collaborate with David on a project or ask anything else, I'm right here anytime.";
   }
-
-  // Pricing / cost / budget
-  if (/(price|pricing|cost|rate|budget|charge|much|fee|quote|dollar|rupee|inr|usd)/.test(q)) {
+  if (/\b(price|pricing|cost|rate|budget|charge|how much|fee|quote|dollar|rupee|inr|usd)\b/.test(q)) {
     return "David keeps pricing custom rather than fixed packages, because every video edit has its own scope, length, and VFX/AI needs. Share your project idea in the Contact form below or email editor.david263@gmail.com and he'll send you a tailored timeline & plan!";
   }
-
-  // Niches / categories / portfolio
-  if (/(niche|category|categories|type|kind|real estate|tile|product|health|dietitian|cinema|commercial|storytelling|reel|short|portfolio|work)/.test(q)) {
+  if (/\b(niche|niches|category|categories|type|kind|real estate|tile|tiles|product|products|health|dietitian|cinema|commercial|storytelling|reel|reels|short|portfolio|work)\b/.test(q)) {
     return "David edits across Real Estate, Luxury Tiles, Products, Commercial & Cinema Ads, Health & Dietitian, Marketing Campaigns, and Cinematic Storytelling. You can preview highlights in the Work section or open the full 30-tile archive on the Portfolio page!";
   }
-
-  // Software & AI tools
-  if (/(tool|software|app|ai|davinci|resolve|after effects|premiere|photoshop|higgsfield|claude|chatgpt|gen)/.test(q)) {
+  if (/\b(tool|tools|software|app|apps|ai|davinci|resolve|after effects|premiere|photoshop|higgsfield|claude|chatgpt)\b/.test(q)) {
     return "David combines industry-standard post-production—DaVinci Resolve, After Effects, Premiere Pro, and Photoshop—with AI tools like Higgsfield AI, Claude, and ChatGPT to create photorealistic visuals and high-retention pacing.";
   }
-
-  // Live Lab (Color & Sound)
-  if (/(live|lab|color|grade|grading|sound|sfx|audio|mixer|music|dialogue)/.test(q)) {
+  if (/\b(live lab|lab|color|grade|grading|sound|sfx|audio|mixer|music|dialogue)\b/.test(q)) {
     return "In the Live Lab section, you can swipe left and right to compare Raw Log vs. Color Graded footage, toggle Sound Design ON/OFF, and mix Dialogue, SFX, and Music bars in real time!";
   }
-
-  // Raw footage / turnaround / revisions / samples
-  if (/(footage|send|upload|drive|wetransfer|frame\.io|revision|sample|turnaround|long|time|delivery|fast)/.test(q)) {
+  if (/\b(footage|send|upload|drive|wetransfer|frame\.io|revision|revisions|sample|samples|turnaround|how long|delivery)\b/.test(q)) {
     return "You can share raw footage via Google Drive, Frame.io, or WeTransfer. Turnaround is confirmed upfront based on scope, revisions are included to match your vision, and samples are available depending on the project.";
   }
-
-  // Hiring / Contact / Socials
-  if (/(hire|contact|email|mail|book|reach|instagram|behance|linkedin|social)/.test(q)) {
+  if (/\b(hire|contact|email|mail|book|reach|instagram|behance|linkedin|social|socials)\b/.test(q)) {
     return "You can email David directly at editor.david263@gmail.com, fill out the Contact form below (which saves straight to his inbox & dashboard), or connect via Instagram, Behance, or LinkedIn in the 3D Socials folder!";
   }
-
-  // Conversational fallback that acknowledges the user's exact input naturally
-  return `Got it! Regarding "${rawText.slice(0, 60)}${rawText.length > 60 ? '...' : ''}" — David handles custom video editing, color grading, sound design, and AI-driven visuals. Tell me a bit more about your video style or deadline, or drop a message in the Contact section (editor.david263@gmail.com) so we can bring it to life!`;
+  return `Got it! Tell me a little more about what you're looking for regarding "${rawText.slice(0, 50)}${rawText.length > 50 ? '...' : ''}" — whether it's video editing, color grading, AI visuals, or booking a project at editor.david263@gmail.com.`;
 }
 
 async function detectAndTranslate(userText, replyEn, preferredLang) {
-  // 1. Check Hinglish first (Roman Hindi) so it replies in natural Hinglish!
+  // 1. Check Roman Punjabi first ("kiwe aa", "kidaan", "tusi", etc.)
+  if (isRomanPunjabi(userText)) {
+    return { reply: buildPunjabiReply(userText), lang: 'punjabi-roman' };
+  }
+
+  // 2. Check Hinglish ("maine kuch aur pucha hai", "kaise ho", etc.)
   if (isHinglish(userText)) {
     return { reply: buildHinglishReply(userText), lang: 'hinglish' };
   }
 
-  // 2. If user explicitly selected Hinglish in the dropdown and wrote short generic text
-  if (preferredLang === 'hinglish' && !/[\u0900-\u097F\u0600-\u06FF\u3040-\u30FF\uAC00-\uD7AF\u4E00-\u9FFF]/.test(userText)) {
-    return { reply: buildHinglishReply(userText), lang: 'hinglish' };
+  if (
+    (preferredLang === 'hinglish' || preferredLang === 'punjabi-roman') &&
+    !/[\u0900-\u0A7F\u0600-\u06FF\u3040-\u30FF\uAC00-\uD7AF\u4E00-\u9FFF]/.test(userText) &&
+    userText.trim().split(/\s+/).length <= 3
+  ) {
+    return {
+      reply:
+        preferredLang === 'punjabi-roman'
+          ? buildPunjabiReply(userText)
+          : buildHinglishReply(userText),
+      lang: preferredLang,
+    };
   }
 
-  // 3. Script quick-detection
-  let targetLang = preferredLang === 'hinglish' ? 'en' : preferredLang;
+  // 3. Script quick-detection for global languages
+  let targetLang =
+    preferredLang === 'hinglish' || preferredLang === 'punjabi-roman' ? 'en' : preferredLang;
   if (/[\u0900-\u097F]/.test(userText)) targetLang = 'hi';
   else if (/[\u0A00-\u0A7F]/.test(userText)) targetLang = 'pa';
   else if (/[\u0600-\u06FF]/.test(userText)) targetLang = 'ar';
@@ -147,7 +188,6 @@ async function detectAndTranslate(userText, replyEn, preferredLang) {
   else if (/[\u4E00-\u9FFF]/.test(userText)) targetLang = 'zh-CN';
 
   try {
-    // Auto-detect exact input language via Google Translate endpoint (free, no key)
     const detectRes = await fetch(
       `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(userText)}`
     );
@@ -157,7 +197,6 @@ async function detectAndTranslate(userText, replyEn, preferredLang) {
       if (detected && typeof detected === 'string') {
         targetLang = detected;
       }
-      // Also get English version of user's message so intent matching works in ANY language!
       const translatedInput = Array.isArray(detectData?.[0])
         ? detectData[0].map((seg) => seg?.[0] || '').join('')
         : userText;
