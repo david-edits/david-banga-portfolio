@@ -160,12 +160,12 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
   return (
     <>
       <header className="fixed top-4 left-0 right-0 z-[60] flex items-center justify-center px-4 sm:px-6 pointer-events-none">
-        {/* Main Navbar / Dynamic Island with silky-smooth width & opacity morph */}
+        {/* Main Navbar / Dynamic Island: on Mobile & Tablet (< lg) stays a smooth consistent Dynamic Island pill; Desktop (lg+) stays untouched */}
         <div
           onMouseEnter={handleNavEnter}
           onMouseLeave={handleNavLeave}
           className={`pointer-events-auto flex justify-center transition-[max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] w-full ${
-            isFullBar ? 'max-w-5xl' : 'max-w-[235px]'
+            isFullBar ? 'max-w-[260px] lg:max-w-5xl' : 'max-w-[245px]'
           }`}
         >
           <nav className="flex w-full items-center justify-between overflow-hidden rounded-full border border-white/15 bg-[#0c0c10]/80 px-3.5 py-2 backdrop-blur-2xl shadow-[0_14px_45px_rgba(0,0,0,0.7)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
@@ -183,10 +183,12 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
               </span>
             </a>
 
-            {/* Compact Dynamic Island Section Pill with directional slide-up / slide-down word delay */}
+            {/* Compact Dynamic Island Section Pill (always visible on < lg, and on lg+ when scrolled) */}
             <div
               className={`flex items-center gap-2 overflow-hidden transition-all duration-300 ease-out ${
-                isFullBar ? 'max-w-0 opacity-0 px-0' : 'max-w-[140px] opacity-100 px-2'
+                isFullBar
+                  ? 'max-w-[140px] opacity-100 px-2 lg:max-w-0 lg:opacity-0 lg:px-0'
+                  : 'max-w-[140px] opacity-100 px-2'
               }`}
             >
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF5E14] shadow-[0_0_8px_#FF5E14]" />
@@ -302,6 +304,14 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
             </div>
           </nav>
         </div>
+
+        {/* Backdrop tap-to-close for Mobile/Tablet Drawer */}
+        <div
+          onClick={() => setOpen(false)}
+          className={`fixed inset-0 z-[-1] bg-black/45 backdrop-blur-xs transition-opacity duration-300 lg:hidden ${
+            open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+          }`}
+        />
 
         {/* Mobile/Tablet Drawer (always mounted for silky-smooth open/close transition, lg+ hidden) */}
         <div

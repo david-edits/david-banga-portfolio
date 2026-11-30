@@ -36,7 +36,7 @@ const FAQS = [
 ];
 
 export default function FaqSection() {
-  const [openIdx, setOpenIdx] = useState(0);
+  const [openIdx, setOpenIdx] = useState(-1);
 
   return (
     <section id="faqs" className="relative py-20 sm:py-28">

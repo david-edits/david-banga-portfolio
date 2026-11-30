@@ -15,23 +15,7 @@ import { assetUrl } from '../utils/assetUrl';
 import Tilt3DCard from './Tilt3DCard';
 import KineticHeading from './KineticHeading';
 
-const LUT_PRESETS = [
-  {
-    id: 'amber',
-    name: 'Cinema Amber & Teal',
-    filter: 'contrast(1.22) saturate(1.25) sepia(0.14) brightness(1.02)',
-  },
-  {
-    id: 'luxury',
-    name: 'Luxury Commercial',
-    filter: 'contrast(1.18) saturate(1.18) brightness(1.05)',
-  },
-  {
-    id: 'moody',
-    name: 'Moody 35mm Film',
-    filter: 'contrast(1.28) saturate(0.92) sepia(0.22) brightness(0.96)',
-  },
-];
+const GRADED_FILTER = 'contrast(1.22) saturate(1.25) sepia(0.14) brightness(1.02)';
 
 export default function LiveProjectsLab() {
   const rawVideoRef = useRef(null);
@@ -47,7 +31,6 @@ export default function LiveProjectsLab() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [splitPos, setSplitPos] = useState(52);
   const [isDragging, setIsDragging] = useState(false);
-  const [activeLut, setActiveLut] = useState(LUT_PRESETS[0]);
 
   // Sound Design & 3-Channel Mixer State
   const [soundDesignOn, setSoundDesignOn] = useState(true);
@@ -211,26 +194,11 @@ export default function LiveProjectsLab() {
           maxTilt={2.5}
           className="mt-10 rounded-3xl border border-white/12 bg-[#0d0d12]/95 p-4 sm:p-6 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
         >
-          {/* Top Bar: LUT Selector + Playback */}
+          {/* Top Bar: Swipe Instruction + Playback */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono-tech text-[11px] uppercase tracking-wider text-white/45">
-                LUT Profile:
-              </span>
-              {LUT_PRESETS.map((lut) => (
-                <button
-                  key={lut.id}
-                  type="button"
-                  onClick={() => setActiveLut(lut)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
-                    activeLut.id === lut.id
-                      ? 'bg-[#FF5E14] text-white shadow-[0_0_16px_rgba(255,94,20,0.45)]'
-                      : 'border border-white/12 bg-white/5 text-white/70 hover:text-white'
-                  }`}
-                >
-                  {lut.name}
-                </button>
-              ))}
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs text-white/75">
+              <MoveHorizontal className="h-3.5 w-3.5 shrink-0 text-[#FF5E14]" />
+              <span>Swipe or drag left &amp; right to compare Before and After color grading.</span>
             </div>
 
             <button
@@ -270,7 +238,7 @@ export default function LiveProjectsLab() {
               onLoadedMetadata={(e) => {
                 if (e.currentTarget.currentTime === 0) e.currentTarget.currentTime = 0.2;
               }}
-              style={{ filter: activeLut.filter }}
+              style={{ filter: GRADED_FILTER }}
               className="absolute inset-0 h-full w-full object-cover"
             />
 
@@ -300,7 +268,7 @@ export default function LiveProjectsLab() {
               BEFORE <span className="hidden sm:inline">• RAW LOG</span>
             </div>
             <div className="pointer-events-none absolute top-2.5 right-2.5 rounded-full border border-[#FF5E14]/50 bg-[#FF5E14]/85 px-2.5 py-0.5 font-mono-tech text-[9px] uppercase tracking-wider text-white backdrop-blur-md sm:top-4 sm:right-4 sm:px-3 sm:py-1 sm:text-[11px]">
-              AFTER <span className="hidden sm:inline">• {activeLut.name}</span>
+              AFTER <span className="hidden sm:inline">• COLOR GRADED</span>
             </div>
 
             {/* Split Divider Line + Handle */}
