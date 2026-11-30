@@ -3,7 +3,7 @@ import { assetUrl } from '../utils/assetUrl';
 
 /**
  * Generated 3D Chibi Toddler Spider-Hero PNG hanging upside-down on a silk web:
- * drops down from the top on Home, waves "Hi! 👋", and zips completely out of view.
+ * waits until Home is 100% visible after Intro finishes, drops down, says "Hi! 👋", and zips back up.
  */
 export default function SpideyGreeter({ active = true }) {
   const [phase, setPhase] = useState('idle'); // idle -> down -> up -> gone
@@ -12,9 +12,9 @@ export default function SpideyGreeter({ active = true }) {
     if (!active) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const t1 = setTimeout(() => setPhase('down'), 350);
-    const t2 = setTimeout(() => setPhase('up'), 4400);
-    const t3 = setTimeout(() => setPhase('gone'), 5250);
+    const t1 = setTimeout(() => setPhase('down'), 250);
+    const t2 = setTimeout(() => setPhase('up'), 4200);
+    const t3 = setTimeout(() => setPhase('gone'), 5100);
 
     return () => {
       clearTimeout(t1);
@@ -37,11 +37,18 @@ export default function SpideyGreeter({ active = true }) {
       }}
       className="pointer-events-none fixed top-0 left-3 z-[55] flex flex-col items-center select-none sm:left-10"
     >
-      {/* Silk Web Strand + Tiny Spider */}
+      {/* Silk Web Strand */}
       <div className="h-14 w-[1.5px] bg-gradient-to-b from-white/25 via-white/85 to-white sm:h-16" />
 
-      {/* Generated Transparent PNG Mascot + Upright "Hi!" Bubble */}
-      <div className="relative -mt-2 flex items-center">
+      {/* Generated Transparent PNG Mascot with gentle pendulum sway + "Hi!" Bubble */}
+      <div
+        style={{
+          transformOrigin: 'top center',
+          transform: isDown ? 'rotate(0deg)' : 'rotate(-6deg)',
+          transition: 'transform 900ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="relative -mt-2 flex items-center"
+      >
         <img
           src={assetUrl('/spidey-mascot.png')}
           alt="Toddler Spider Hero Mascot"
@@ -52,7 +59,7 @@ export default function SpideyGreeter({ active = true }) {
           style={{
             opacity: isDown ? 1 : 0,
             transform: isDown ? 'scale(1)' : 'scale(0.75)',
-            transition: 'opacity 300ms ease 250ms, transform 300ms ease 250ms',
+            transition: 'opacity 320ms ease 320ms, transform 320ms ease 320ms',
           }}
           className="-ml-3 mt-4 rounded-full border border-white/25 bg-white px-2.5 py-1 text-[11px] font-bold text-[#070709] shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
         >

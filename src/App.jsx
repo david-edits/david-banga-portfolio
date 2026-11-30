@@ -31,8 +31,13 @@ export default function App() {
   const lenisRef = useRef(null);
   const [route, setRoute] = useState(getNormalizedRoute);
   const [introBlurred, setIntroBlurred] = useState(() => getNormalizedRoute() === '/');
+  const [introDone, setIntroDone] = useState(() => getNormalizedRoute() !== '/');
 
   const handleIntroReveal = useCallback(() => setIntroBlurred(false), []);
+  const handleIntroDone = useCallback(() => {
+    setIntroBlurred(false);
+    setIntroDone(true);
+  }, []);
 
   const navigateTo = useCallback(
     (target) => {
@@ -122,9 +127,9 @@ export default function App() {
   return (
     <div className="relative min-h-screen bg-[#070709] text-white" style={{ overflowX: 'clip' }}>
       {route === '/' && (
-        <IntroOverlay onReveal={handleIntroReveal} onDone={handleIntroReveal} />
+        <IntroOverlay onReveal={handleIntroReveal} onDone={handleIntroDone} />
       )}
-      <SpideyGreeter active={route === '/' && !introBlurred} />
+      <SpideyGreeter active={route === '/' && introDone} />
       <FluidBackground />
       <AppleCursor />
       <Navbar currentRoute={route} onNavigate={navigateTo} />
