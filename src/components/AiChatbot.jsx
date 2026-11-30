@@ -278,8 +278,8 @@ export default function AiChatbot() {
             <div ref={endRef} />
           </div>
 
-          {/* Quick Prompt Chips */}
-          <div className="flex gap-1.5 overflow-x-auto border-t border-white/8 px-3 py-2">
+          {/* Quick Prompt Chips (clean swipe without visible scrollbar) */}
+          <div className="flex gap-1.5 overflow-x-auto border-t border-white/8 px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {quickPrompts.map((qp) => (
               <button
                 key={qp}

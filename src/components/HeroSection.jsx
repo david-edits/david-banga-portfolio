@@ -36,7 +36,7 @@ export default function HeroSection() {
 
             <KineticHeading
               as="h1"
-              className="font-display text-4xl font-extrabold uppercase leading-[1.04] tracking-tight text-white sm:text-5xl lg:text-6xl"
+              className="font-display text-3xl font-extrabold uppercase leading-[1.15] tracking-tight text-white sm:text-5xl sm:leading-[1.08] lg:text-6xl"
               segments={[
                 { text: 'Editing Stories' },
                 { text: 'That Command', className: 'text-[#FF5E14]', accentOnHover: true },

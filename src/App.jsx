@@ -159,8 +159,8 @@ export default function App() {
         )}
       </main>
 
-      <footer className="relative z-10 border-t border-white/10 bg-[#050507]/85 py-8 text-center text-xs text-white/45 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
+      <footer className="relative z-10 border-t border-white/10 bg-[#050507]/85 pt-8 pb-20 text-center text-xs text-white/45 backdrop-blur-md sm:py-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 sm:pr-32">
           <span>© {new Date().getFullYear()} David Banga. All rights reserved.</span>
           <div className="flex items-center gap-3">
             {SOCIAL_LINKS.map((social) => {

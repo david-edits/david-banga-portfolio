@@ -277,3 +277,11 @@ input[type='range'].mixer-slider::-webkit-slider-thumb:hover {
   animation: display-3d-wave-accent 4.2s ease-in-out infinite;
   will-change: transform, color;
 }
+
+/* Keep mobile baselines razor-level without vertical letter wobble */
+@media (max-width: 639px) {
+  .animate-display-3d,
+  .animate-display-3d-accent {
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Film, Play, Sparkles, X } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import Tilt3DCard from './Tilt3DCard';
@@ -6,11 +6,31 @@ import KineticHeading from './KineticHeading';
 import { PORTFOLIO_NICHES, PORTFOLIO_VIDEOS } from '../data/portfolioVideos';
 
 function PortfolioTile({ item, onOpen }) {
+  const cardRef = useRef(null);
   const videoRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const [inView, setInView] = useState(false);
+
+  // Lazy-load video metadata only when near the viewport so 30 cards never saturate connections
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const handleMouseEnter = () => {
     setHovered(true);
+    setInView(true);
     if (videoRef.current) {
       videoRef.current.play().catch(() => {});
     }
@@ -32,14 +52,19 @@ function PortfolioTile({ item, onOpen }) {
       onClick={() => onOpen(item)}
       className="group overflow-hidden rounded-3xl border border-white/12 bg-[#0d0d12] p-2.5 shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-[#FF5E14]/60 hover:shadow-[0_0_50px_rgba(255,94,20,0.32)]"
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-black">
+      <div ref={cardRef} className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-[#0e0e14]">
         <video
           ref={videoRef}
-          src={assetUrl(item.videoSrc)}
+          src={inView ? `${assetUrl(item.videoSrc)}#t=0.15` : undefined}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={inView ? 'metadata' : 'none'}
+          onLoadedMetadata={(e) => {
+            if (e.currentTarget.currentTime === 0) {
+              e.currentTarget.currentTime = 0.15;
+            }
+          }}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
@@ -69,6 +94,13 @@ function PortfolioTile({ item, onOpen }) {
 export default function PortfolioPage({ onGoHome }) {
   const [activeNiche, setActiveNiche] = useState('All');
   const [selected, setSelected] = useState(null);
+  const modalVideoRef = useRef(null);
+
+  useEffect(() => {
+    if (selected && modalVideoRef.current) {
+      modalVideoRef.current.play().catch(() => {});
+    }
+  }, [selected]);
 
   const filtered =
     activeNiche === 'All'
@@ -163,11 +195,14 @@ export default function PortfolioPage({ onGoHome }) {
             </div>
 
             <video
+              ref={modalVideoRef}
+              key={selected.id}
               src={assetUrl(selected.videoSrc)}
               controls
               autoPlay
               loop
               playsInline
+              preload="auto"
               className="max-h-[70vh] w-full rounded-2xl bg-black object-contain"
             />
           </div>

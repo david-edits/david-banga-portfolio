@@ -38,14 +38,14 @@ export default function SocialsFolder() {
 
   const fanTransforms = isMobile
     ? [
-        'translate3d(-94px, -116px, 45px) rotate(-9deg)',
-        'translate3d(0px, -134px, 60px) rotate(0deg)',
-        'translate3d(94px, -116px, 45px) rotate(9deg)',
+        'translate3d(-98px, -118px, 45px) rotate(-9deg)',
+        'translate3d(0px, -138px, 60px) rotate(0deg)',
+        'translate3d(98px, -118px, 45px) rotate(9deg)',
       ]
     : [
-        'translate3d(-122px, -124px, 55px) rotate(-10deg)',
-        'translate3d(0px, -146px, 75px) rotate(0deg)',
-        'translate3d(122px, -124px, 55px) rotate(10deg)',
+        'translate3d(-126px, -124px, 55px) rotate(-10deg)',
+        'translate3d(0px, -148px, 75px) rotate(0deg)',
+        'translate3d(126px, -124px, 55px) rotate(10deg)',
       ];
 
   const isFineHover = () =>
@@ -155,7 +155,7 @@ export default function SocialsFolder() {
               })}
             </div>
 
-            {/* Front Transparent Liquid-Glass Flap */}
+            {/* Front Liquid-Glass Flap (richer dark frost when closed so inner cards never bleed through text) */}
             <div
               style={{
                 transformOrigin: 'bottom center',
@@ -163,7 +163,11 @@ export default function SocialsFolder() {
                   ? 'translateZ(26px) rotateX(-38deg) translateY(8px)'
                   : 'translateZ(18px) rotateX(0deg)',
               }}
-              className="relative z-20 flex h-full w-full flex-col items-center justify-center rounded-3xl border border-white/30 bg-gradient-to-br from-white/[0.18] via-white/[0.06] to-[#FF5E14]/[0.08] backdrop-blur-2xl shadow-[inset_0_1px_2px_rgba(255,255,255,0.55),0_20px_50px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className={`relative z-20 flex h-full w-full flex-col items-center justify-center rounded-3xl border border-white/30 backdrop-blur-2xl shadow-[inset_0_1px_2px_rgba(255,255,255,0.55),0_20px_50px_rgba(0,0,0,0.45)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isOpen
+                  ? 'bg-gradient-to-br from-white/[0.14] via-[#101016]/75 to-[#FF5E14]/[0.1]'
+                  : 'bg-gradient-to-br from-[#191922]/95 via-[#0f0f15]/95 to-[#09090d]/95'
+              }`}
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/25 bg-white/10 text-[#FF7A2F] backdrop-blur-md shadow-[0_0_24px_rgba(255,94,20,0.35)]">
                 {isOpen ? <FolderOpen className="h-5 w-5" /> : <Folder className="h-5 w-5" />}

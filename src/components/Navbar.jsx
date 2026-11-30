@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X, Film, Folder, FolderOpen } from 'lucide-react';
 import { SOCIAL_LINKS } from '../data/socials';
+import { assetUrl } from '../utils/assetUrl';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
@@ -207,10 +208,10 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
               </span>
             </div>
 
-            {/* Full Desktop Links with Sliding Liquid-Glass Bubble (stays mounted for smooth close!) */}
+            {/* Full Desktop Links (lg+ so 768px Tablet never overlaps Socials/Contact) */}
             <ul
               ref={listRef}
-              className={`relative hidden md:flex items-center gap-0.5 overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`relative hidden lg:flex items-center gap-0.5 overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isFullBar
                   ? 'max-w-[630px] opacity-100 pointer-events-auto'
                   : 'max-w-0 opacity-0 pointer-events-none'
@@ -228,13 +229,18 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
 
               {NAV_LINKS.map((link) => {
                 const isActive = activeId === link.id;
+                const resolvedHref = link.isRoute
+                  ? assetUrl('/portfolio')
+                  : currentRoute === '/portfolio'
+                  ? assetUrl(`/#${link.id}`)
+                  : link.href;
                 return (
                   <li key={link.href} className="relative z-10">
                     <a
                       ref={(el) => {
                         linkRefs.current[link.id] = el;
                       }}
-                      href={link.href}
+                      href={resolvedHref}
                       onClick={(e) => handleNavClick(e, link)}
                       className={`block whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors duration-200 ${
                         isActive ? 'text-white' : 'text-white/65 hover:text-white'
@@ -247,16 +253,16 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
               })}
             </ul>
 
-            {/* Right Socials + Contact CTA (smoothly collapses instead of snapping) & Mobile Toggle */}
+            {/* Right Socials + Contact CTA (lg+) & Mobile/Tablet Toggle */}
             <div className="flex shrink-0 items-center gap-2">
               <div
-                className={`hidden md:flex items-center gap-2 overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`hidden lg:flex items-center gap-2 overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isFullBar
                     ? 'max-w-[260px] opacity-100 pointer-events-auto'
                     : 'max-w-0 opacity-0 pointer-events-none'
                 }`}
               >
-                <div className="hidden items-center gap-1.5 lg:flex">
+                <div className="hidden items-center gap-1.5 xl:flex">
                   {SOCIAL_LINKS.map((social) => {
                     const Icon = social.icon;
                     return (
@@ -276,7 +282,7 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
                 </div>
 
                 <a
-                  href="#contact"
+                  href={currentRoute === '/portfolio' ? assetUrl('/#contact') : '#contact'}
                   onClick={(e) => handleNavClick(e, 'contact')}
                   className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FF5E14] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,94,20,0.45)] transition-all duration-200 hover:bg-[#ff7332] hover:shadow-[0_0_32px_rgba(255,94,20,0.7)]"
                 >
@@ -289,7 +295,7 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
                 type="button"
                 onClick={() => setOpen((v) => !v)}
                 aria-label="Toggle Menu"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white md:hidden"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white lg:hidden"
               >
                 {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
@@ -297,9 +303,9 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
           </nav>
         </div>
 
-        {/* Mobile Drawer (always mounted for silky-smooth open/close transition, desktop untouched) */}
+        {/* Mobile/Tablet Drawer (always mounted for silky-smooth open/close transition, lg+ hidden) */}
         <div
-          className={`fixed top-16 left-4 right-4 mx-auto max-w-md origin-top rounded-3xl border border-white/15 bg-[#0c0c10]/92 p-4 backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden ${
+          className={`fixed top-16 left-4 right-4 mx-auto max-w-md origin-top rounded-3xl border border-white/15 bg-[#0c0c10]/92 p-4 backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
             open
               ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
               : 'pointer-events-none -translate-y-3 scale-95 opacity-0'
@@ -308,10 +314,15 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
           <div className="flex flex-col gap-1.5">
             {NAV_LINKS.map((link) => {
               const isActive = activeId === link.id;
+              const resolvedHref = link.isRoute
+                ? assetUrl('/portfolio')
+                : currentRoute === '/portfolio'
+                ? assetUrl(`/#${link.id}`)
+                : link.href;
               return (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={resolvedHref}
                   onClick={(e) => handleNavClick(e, link)}
                   className={`rounded-2xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
                     isActive
@@ -353,11 +364,11 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
         </div>
       </header>
 
-      {/* Top-Right Floating Socials Folder (appears when scrolled past Home, opens downward with zero hover gap!) */}
+      {/* Top-Right Floating Socials Folder (appears when scrolled past Home on lg+ desktop, opens downward with zero hover gap!) */}
       <div
         onMouseEnter={handleSocialsEnter}
         onMouseLeave={handleSocialsLeave}
-        className={`fixed top-4 right-5 z-[65] hidden md:block transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`fixed top-4 right-5 z-[65] hidden lg:block transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           !isFullBar
             ? 'translate-y-0 scale-100 opacity-100 pointer-events-auto'
             : '-translate-y-3 scale-90 opacity-0 pointer-events-none'

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Play, X, Sparkles, Film } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import Tilt3DCard from './Tilt3DCard';
@@ -19,63 +19,49 @@ const NICHES = [
 const PROJECTS = [
   {
     id: 'p1',
-    title: 'Obsidian Penthouse Tour',
     niche: 'Real Estate',
-    tools: 'DaVinci Resolve • After Effects',
     videoSrc: '/videos/real-estate-1.mp4',
     filterStyle: 'contrast(1.08) saturate(1.1)',
     aspect: 'aspect-[4/5]',
   },
   {
     id: 'p1b',
-    title: 'Skyline Villa Showcase',
     niche: 'Real Estate',
-    tools: 'Premiere Pro • DaVinci Resolve',
     videoSrc: '/videos/real-estate-2.mp4',
     filterStyle: 'contrast(1.06) saturate(1.08)',
     aspect: 'aspect-[4/5]',
   },
   {
     id: 'p2',
-    title: 'Aurelia Porcelain & Marble',
     niche: 'Luxury Tiles',
-    tools: 'Premiere Pro • Higgsfield AI',
     videoSrc: '/demo-reel.mp4',
     filterStyle: 'contrast(1.18) sepia(0.15) saturate(1.2)',
     aspect: 'aspect-[4/5]',
   },
   {
     id: 'p3',
-    title: 'Pulse Chrono — Launch Film',
     niche: 'Products',
-    tools: 'After Effects • DaVinci Resolve',
     videoSrc: '/videos/product-1.mp4',
     filterStyle: 'contrast(1.06) saturate(1.08)',
     aspect: 'aspect-[4/5]',
   },
   {
     id: 'p4',
-    title: 'Vitality & Nutrition Blueprint',
     niche: 'Health & Dietitian',
-    tools: 'Premiere Pro • Claude • ChatGPT',
     videoSrc: '/demo-reel.mp4',
     filterStyle: 'brightness(1.06) contrast(1.08) saturate(1.12)',
     aspect: 'aspect-[4/5]',
   },
   {
     id: 'p5',
-    title: 'Apex Performance Campaign',
     niche: 'Marketing & Campaigns',
-    tools: 'DaVinci Resolve • After Effects',
     videoSrc: '/demo-reel.mp4',
     filterStyle: 'contrast(1.15) saturate(1.25)',
     aspect: 'aspect-[4/5]',
   },
   {
     id: 'p6',
-    title: 'Midnight Horizon — Short Film',
     niche: 'Cinematic & Storytelling',
-    tools: 'DaVinci Resolve • Higgsfield AI',
     videoSrc: '/videos/cinematic-1.mp4',
     filterStyle: 'contrast(1.06) saturate(1.08)',
     aspect: 'aspect-[4/5]',
@@ -83,11 +69,30 @@ const PROJECTS = [
 ];
 
 function ProjectVideoCard({ project, onOpen }) {
+  const cardRef = useRef(null);
   const videoRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const handleMouseEnter = () => {
     setHovered(true);
+    setInView(true);
     if (videoRef.current) {
       videoRef.current.play().catch(() => {});
     }
@@ -109,19 +114,24 @@ function ProjectVideoCard({ project, onOpen }) {
       onClick={() => onOpen(project)}
       className="group overflow-hidden rounded-3xl border border-white/12 bg-[#0d0d12] p-3 shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-[#FF5E14]/60 hover:shadow-[0_0_50px_rgba(255,94,20,0.32)]"
     >
-      <div className={`relative ${project.aspect} w-full overflow-hidden rounded-2xl bg-black`}>
+      <div ref={cardRef} className={`relative ${project.aspect} w-full overflow-hidden rounded-2xl bg-[#0e0e14]`}>
         <video
           ref={videoRef}
-          src={assetUrl(project.videoSrc)}
+          src={inView ? `${assetUrl(project.videoSrc)}#t=0.15` : undefined}
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={inView ? 'auto' : 'none'}
+          onLoadedMetadata={(e) => {
+            if (e.currentTarget.currentTime === 0) {
+              e.currentTarget.currentTime = 0.15;
+            }
+          }}
           style={{ filter: project.filterStyle }}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/20 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/80 via-transparent to-transparent" />
 
         {/* Top Niche Pill */}
         <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md">
@@ -147,6 +157,13 @@ function ProjectVideoCard({ project, onOpen }) {
 export default function WorkSection() {
   const [activeNiche, setActiveNiche] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
+  const modalVideoRef = useRef(null);
+
+  useEffect(() => {
+    if (selectedProject && modalVideoRef.current) {
+      modalVideoRef.current.play().catch(() => {});
+    }
+  }, [selectedProject]);
 
   const filteredProjects =
     activeNiche === 'All'
@@ -172,7 +189,7 @@ export default function WorkSection() {
             />
           </div>
           <p className="max-w-md text-sm leading-relaxed text-white/65">
-            Hover any card for instant looping preview. Filter across real estate, luxury tiles,
+            Hover or tap any card to preview. Filter across real estate, luxury tiles,
             products, health & dietitian, commercial ads, and cinematic storytelling.
           </p>
         </div>
@@ -234,11 +251,14 @@ export default function WorkSection() {
             </div>
 
             <video
+              ref={modalVideoRef}
+              key={selectedProject.id}
               src={assetUrl(selectedProject.videoSrc)}
               controls
               autoPlay
               loop
               playsInline
+              preload="auto"
               style={{ filter: selectedProject.filterStyle }}
               className="max-h-[70vh] w-full rounded-2xl bg-black object-contain"
             />

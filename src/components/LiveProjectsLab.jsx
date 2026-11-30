@@ -262,10 +262,14 @@ export default function LiveProjectsLab() {
             {/* Base Layer: Graded (Right side) */}
             <video
               ref={gradedVideoRef}
-              src={assetUrl('/demo-reel.mp4')}
+              src={`${assetUrl('/demo-reel.mp4')}#t=0.2`}
               muted
               loop
               playsInline
+              preload="auto"
+              onLoadedMetadata={(e) => {
+                if (e.currentTarget.currentTime === 0) e.currentTarget.currentTime = 0.2;
+              }}
               style={{ filter: activeLut.filter }}
               className="absolute inset-0 h-full w-full object-cover"
             />
@@ -277,9 +281,13 @@ export default function LiveProjectsLab() {
             >
               <video
                 ref={rawVideoRef}
-                src={assetUrl('/demo-reel.mp4')}
+                src={`${assetUrl('/demo-reel.mp4')}#t=0.2`}
                 loop
                 playsInline
+                preload="auto"
+                onLoadedMetadata={(e) => {
+                  if (e.currentTarget.currentTime === 0) e.currentTarget.currentTime = 0.2;
+                }}
                 style={{
                   filter: 'grayscale(48%) contrast(0.82) brightness(1.06) saturate(0.62)',
                 }}
