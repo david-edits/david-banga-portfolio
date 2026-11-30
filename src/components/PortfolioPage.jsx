@@ -135,13 +135,14 @@ function Orbit3DStage({ items, onOpen }) {
 
   const stepDeg = 360 / Math.max(1, ringItems.length);
 
-  // Compute responsive cylinder radius so cards sit cleanly around the 3D drum without overlapping
+  // Compute responsive cylinder radius so cards sit cleanly around the 3D drum on Mobile, Tablet & Desktop
   useEffect(() => {
     const updateRadius = () => {
-      const cardW = window.innerWidth < 640 ? 200 : 250;
-      const gap = window.innerWidth < 640 ? 28 : 44;
+      const w = window.innerWidth;
+      const cardW = w < 640 ? 175 : w < 1024 ? 220 : 250;
+      const gap = w < 640 ? 18 : w < 1024 ? 30 : 44;
       const r = Math.round(((cardW + gap) / 2) / Math.tan(Math.PI / Math.max(3, ringItems.length)));
-      setRadius(Math.max(240, r));
+      setRadius(Math.max(210, r));
     };
     updateRadius();
     window.addEventListener('resize', updateRadius);
@@ -269,7 +270,7 @@ function Orbit3DStage({ items, onOpen }) {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative mx-auto flex h-[380px] w-full max-w-6xl cursor-grab items-center justify-center overflow-x-clip py-8 touch-pan-y active:cursor-grabbing sm:h-[470px]"
+        className="relative mx-auto flex h-[340px] w-full max-w-6xl cursor-grab items-center justify-center overflow-x-clip py-6 touch-pan-y active:cursor-grabbing sm:h-[430px] lg:h-[470px]"
         style={{ perspective: '1400px' }}
       >
         {/* Warm center stage glow */}
@@ -303,7 +304,7 @@ function Orbit3DStage({ items, onOpen }) {
                   backfaceVisibility: 'hidden',
                   WebkitBackfaceVisibility: 'hidden',
                 }}
-                className={`absolute w-[200px] cursor-pointer overflow-hidden rounded-3xl border bg-[#0d0d12] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.8)] transition-[border-color,box-shadow] duration-300 sm:w-[250px] sm:p-2.5 ${
+                className={`absolute w-[175px] cursor-pointer overflow-hidden rounded-3xl border bg-[#0d0d12] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.8)] transition-[border-color,box-shadow] duration-300 sm:w-[220px] sm:p-2.5 lg:w-[250px] ${
                   isCenter
                     ? 'border-[#FF5E14]/85 shadow-[0_0_55px_rgba(255,94,20,0.42)]'
                     : 'border-white/15'
@@ -383,7 +384,14 @@ function Orbit3DStage({ items, onOpen }) {
 function CoverflowStage({ items, onOpen }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [dragStartX, setDragStartX] = useState(null);
+  const [vw, setVw] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1280));
   const centerVidRef = useRef(null);
+
+  useEffect(() => {
+    const onResize = () => setVw(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   useEffect(() => {
     setActiveIdx(0);
@@ -416,21 +424,23 @@ function CoverflowStage({ items, onOpen }) {
       <div
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
-        className="relative mx-auto flex h-[390px] w-full max-w-6xl cursor-grab items-center justify-center overflow-x-clip py-6 touch-pan-y active:cursor-grabbing sm:h-[470px]"
+        className="relative mx-auto flex h-[340px] w-full max-w-6xl cursor-grab items-center justify-center overflow-x-clip py-6 touch-pan-y active:cursor-grabbing sm:h-[430px] lg:h-[470px]"
         style={{ perspective: '1200px' }}
       >
         <div className="relative flex h-full w-full items-center justify-center preserve-3d">
           {items.map((item, idx) => {
-            // Wrap-around relative offset
             let rel = idx - activeIdx;
             if (rel > total / 2) rel -= total;
             if (rel < -total / 2) rel += total;
             const absRel = Math.abs(rel);
-            if (absRel > 4) return null;
+            const maxVisible = vw < 640 ? 2 : 4;
+            if (absRel > maxVisible) return null;
 
             const isCenter = rel === 0;
-            const tx = isCenter ? 0 : Math.sign(rel) * (135 + (absRel - 1) * 72);
-            const tz = isCenter ? 80 : -absRel * 90;
+            const baseSpread = vw < 640 ? 86 : vw < 1024 ? 115 : 140;
+            const stepSpread = vw < 640 ? 42 : vw < 1024 ? 58 : 72;
+            const tx = isCenter ? 0 : Math.sign(rel) * (baseSpread + (absRel - 1) * stepSpread);
+            const tz = isCenter ? 80 : -absRel * (vw < 640 ? 70 : 90);
             const ry = isCenter ? 0 : Math.sign(rel) * -38;
             const scale = isCenter ? 1 : Math.max(0.66, 0.86 - (absRel - 1) * 0.08);
             const opacity = isCenter ? 1 : Math.max(0.25, 0.8 - (absRel - 1) * 0.2);
@@ -446,7 +456,7 @@ function CoverflowStage({ items, onOpen }) {
                   zIndex: 30 - absRel,
                   transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease',
                 }}
-                className={`absolute w-[210px] cursor-pointer overflow-hidden rounded-3xl border bg-[#0d0d12] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.8)] sm:w-[260px] sm:p-2.5 ${
+                className={`absolute w-[175px] cursor-pointer overflow-hidden rounded-3xl border bg-[#0d0d12] p-2 shadow-[0_24px_70px_rgba(0,0,0,0.8)] sm:w-[220px] sm:p-2.5 lg:w-[260px] ${
                   isCenter
                     ? 'border-[#FF5E14]/85 shadow-[0_0_55px_rgba(255,94,20,0.42)]'
                     : 'border-white/15'
@@ -612,43 +622,43 @@ export default function PortfolioPage({ onGoHome }) {
             })}
           </div>
 
-          {/* Grid Scroll vs 3D Orbit vs Coverflow Switcher */}
-          <div className="inline-flex flex-wrap self-start rounded-full border border-white/15 bg-[#0c0c10]/85 p-1 backdrop-blur-xl">
+          {/* Responsive View Mode Switcher: full-width 3-equal-column pill on Mobile, compact inline pill on Tablet/Desktop */}
+          <div className="grid w-full grid-cols-3 rounded-full border border-white/15 bg-[#0c0c10]/85 p-1 backdrop-blur-xl sm:inline-flex sm:w-auto sm:self-start">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium transition-all sm:px-3.5 sm:py-1.5 sm:text-xs ${
                 viewMode === 'grid'
                   ? 'bg-[#FF5E14] text-white shadow-[0_0_16px_rgba(255,94,20,0.45)]'
                   : 'text-white/65 hover:text-white'
               }`}
             >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Grid Scroll
+              <LayoutGrid className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Grid Scroll</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('orbit')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium transition-all sm:px-3.5 sm:py-1.5 sm:text-xs ${
                 viewMode === 'orbit'
                   ? 'bg-[#FF5E14] text-white shadow-[0_0_16px_rgba(255,94,20,0.45)]'
                   : 'text-white/65 hover:text-white'
               }`}
             >
-              <Orbit className="h-3.5 w-3.5" />
-              3D Orbit
+              <Orbit className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">3D Orbit</span>
             </button>
             <button
               type="button"
               onClick={() => setViewMode('coverflow')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2.5 py-2 text-[11px] font-medium transition-all sm:px-3.5 sm:py-1.5 sm:text-xs ${
                 viewMode === 'coverflow'
                   ? 'bg-[#FF5E14] text-white shadow-[0_0_16px_rgba(255,94,20,0.45)]'
                   : 'text-white/65 hover:text-white'
               }`}
             >
-              <GalleryHorizontalEnd className="h-3.5 w-3.5" />
-              Coverflow
+              <GalleryHorizontalEnd className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Coverflow</span>
             </button>
           </div>
         </div>
