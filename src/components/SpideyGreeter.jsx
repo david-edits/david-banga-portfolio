@@ -14,9 +14,9 @@ export default function SpideyGreeter({ active = true }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const tStart = setTimeout(() => setPhase('drop'), 120);
-    const tHang = setTimeout(() => setPhase('hang'), 1170);
+    const tHang = setTimeout(() => setPhase('hang'), 940);
     const tUp = setTimeout(() => setPhase('up'), 4300);
-    const tGone = setTimeout(() => setPhase('gone'), 5200);
+    const tGone = setTimeout(() => setPhase('gone'), 5100);
 
     return () => {
       clearTimeout(tStart);
@@ -44,7 +44,7 @@ export default function SpideyGreeter({ active = true }) {
       {/* Wrapper centered strictly on the PNG so the upper web aligns 1:1 with the PNG's own strand */}
       <div className="relative flex flex-col items-center">
         {/* Single continuous silk web strand passing behind the z-[60] navbar */}
-        <div className="h-14 w-[1.5px] bg-gradient-to-b from-white/45 via-white/80 to-white/75 sm:h-16" />
+        <div className="h-8 w-[1.5px] bg-gradient-to-b from-white/45 via-white/80 to-white/75 sm:h-10" />
 
         {/* Generated Transparent PNG Mascot with gentle pendulum sway + plain "Hi, buddy" text */}
         <div
