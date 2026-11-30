@@ -46,9 +46,9 @@ export default function SpideyGreeter({ active = true }) {
         {/* Single continuous silk web strand passing behind the z-[60] navbar */}
         <div className="h-8 w-[1.5px] bg-gradient-to-b from-white/45 via-white/80 to-white/75 sm:h-10" />
 
-        {/* Generated Transparent PNG Mascot with gentle pendulum sway + plain "Hi, buddy" text */}
+        {/* Generated Transparent PNG Mascot with seamless pendulum sway + plain "Hi, buddy" text */}
         <div
-          className={`relative -mt-1 flex items-center ${phase === 'hang' ? 'animate-spidey-pendulum' : ''}`}
+          className={`relative -mt-1 flex items-center ${phase === 'drop' || phase === 'hang' ? 'animate-spidey-pendulum' : ''}`}
         >
           <img
             src={assetUrl('/spidey-mascot.png')}
