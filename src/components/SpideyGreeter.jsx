@@ -30,7 +30,7 @@ export default function SpideyGreeter({ active = true }) {
       onClick={() => setState((s) => (s === 'dropped' ? 'retracted' : 'dropped'))}
       title="Tap or hover to say Hi!"
       style={{
-        transform: isDropped ? 'translate3d(0, 0px, 0)' : 'translate3d(0, -108px, 0)',
+        transform: isDropped ? 'translate3d(0, 0px, 0)' : 'translate3d(0, -68px, 0)',
         transition: 'transform 780ms cubic-bezier(0.34, 1.56, 0.64, 1)',
       }}
       className="fixed top-0 left-3 z-[55] flex cursor-pointer flex-col items-center select-none sm:left-8"
