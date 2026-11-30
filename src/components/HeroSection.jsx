@@ -1,10 +1,23 @@
+import { useMemo } from 'react';
 import { ArrowUpRight, Play, Sparkles, Sliders, Volume2, Scissors } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import TimeGreetingBanner from './TimeGreetingBanner';
 import Tilt3DCard from './Tilt3DCard';
 import KineticHeading from './KineticHeading';
 
+const HERO_QUOTES = [
+  '“Every frame is a decision. Rhythm, sound, and color turn raw footage into pure emotion.”',
+  '“Editing is the final rewrite—where timing, pacing, and sound give a story its heartbeat.”',
+  '“Great cuts don’t just show what happened; they make the audience feel every second.”',
+  '“From raw log to cinema finish—storytelling lives in the space between two frames.”',
+  '“Visuals catch the eye, but rhythm and sound design lock the viewer in.”',
+];
+
 export default function HeroSection() {
+  const heroQuote = useMemo(
+    () => HERO_QUOTES[Math.floor(Math.random() * HERO_QUOTES.length)],
+    []
+  );
   return (
     <section
       id="home"
@@ -108,8 +121,7 @@ export default function HeroSection() {
                   className="mt-2.5 rounded-2xl border border-white/12 bg-black/75 p-3.5 backdrop-blur-xl sm:absolute sm:right-3 sm:bottom-3 sm:left-3 sm:mt-0 sm:p-4"
                 >
                   <p className="text-xs font-medium italic leading-relaxed text-white/90">
-                    “Every frame is a decision. Rhythm, sound, and color turn raw footage into pure
-                    emotion.”
+                    {heroQuote}
                   </p>
                   <div className="mt-2 flex items-center justify-between text-[11px] text-[#FF7A2F]">
                     <span className="font-mono-tech uppercase tracking-wider">Edit Philosophy</span>

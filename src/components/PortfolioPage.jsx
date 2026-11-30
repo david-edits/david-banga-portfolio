@@ -1,10 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Film, Play, Sparkles, X } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import Tilt3DCard from './Tilt3DCard';
 import KineticHeading from './KineticHeading';
 import { PORTFOLIO_NICHES, PORTFOLIO_VIDEOS } from '../data/portfolioVideos';
+
+const PORTFOLIO_QUOTES = [
+  'Cinema is a matter of what’s in the frame and what’s out — every cut shapes the emotion.',
+  'Great editing is invisible rhythm: turning raw moments into stories people feel.',
+  'Pacing, sound, and color work together to hold attention from the very first frame.',
+  'A story isn’t just shot on set—it is discovered, sculpted, and brought alive in the timeline.',
+  'From the first hook to the final frame, every transition is built to move the viewer.',
+];
 
 function PortfolioTile({ item, onOpen }) {
   const cardRef = useRef(null);
@@ -96,6 +104,10 @@ export default function PortfolioPage({ onGoHome }) {
   const [activeNiche, setActiveNiche] = useState('All');
   const [selected, setSelected] = useState(null);
   const modalVideoRef = useRef(null);
+  const dynamicQuote = useMemo(
+    () => PORTFOLIO_QUOTES[Math.floor(Math.random() * PORTFOLIO_QUOTES.length)],
+    []
+  );
 
   useEffect(() => {
     if (selected && modalVideoRef.current) {
@@ -140,8 +152,7 @@ export default function PortfolioPage({ onGoHome }) {
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-white/65">
-            Explore all {PORTFOLIO_VIDEOS.length} client edits across Real Estate, Products,
-            Commercial & Cinema Ads, Luxury Tiles, Health, and Storytelling.
+            {dynamicQuote}
           </p>
         </div>
 
