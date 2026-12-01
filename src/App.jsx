@@ -11,7 +11,6 @@ import WorkflowMarquee from './components/WorkflowMarquee';
 import WorkSection from './components/WorkSection';
 import LiveProjectsLab from './components/LiveProjectsLab';
 import AboutSoftwareSection from './components/AboutSoftwareSection';
-import ReviewsSection from './components/ReviewsSection';
 import FaqSection from './components/FaqSection';
 import ContactSection from './components/ContactSection';
 import PortfolioPage from './components/PortfolioPage';
@@ -165,8 +164,6 @@ export default function App() {
             <AboutSoftwareSection />
 
             <WorkflowMarquee label="DaVinci Resolve • After Effects • Premiere • Higgsfield • Claude • ChatGPT" />
-
-            <ReviewsSection />
 
             <FaqSection />
 
