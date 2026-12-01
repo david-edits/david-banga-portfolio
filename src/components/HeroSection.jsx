@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, Play, Sparkles, Sliders, Volume2, Scissors, X } from 'lucide-react';
+import { useMemo } from 'react';
+import { ArrowUpRight, Play, Sparkles, Sliders, Volume2, Scissors } from 'lucide-react';
 import { assetUrl } from '../utils/assetUrl';
 import TimeGreetingBanner from './TimeGreetingBanner';
 import Tilt3DCard from './Tilt3DCard';
@@ -12,147 +12,6 @@ const HERO_QUOTES = [
   '“From raw log to cinema finish—storytelling lives in the space between two frames.”',
   '“Visuals catch the eye, but rhythm and sound design lock the viewer in.”',
 ];
-
-function Scroll3DShowreel() {
-  const stageRef = useRef(null);
-  const cardRef = useRef(null);
-  const hoverTiltRef = useRef({ x: 0, y: 0 });
-  const [reelOpen, setReelOpen] = useState(false);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    const card = cardRef.current;
-    if (!stage || !card) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let rafId = 0;
-
-    const updateTransform = () => {
-      rafId = 0;
-      const rect = stage.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const center = rect.top + rect.height / 2;
-      const rawP = (center - vh / 2) / (vh * 0.72);
-      const p = Math.max(-1, Math.min(1, rawP));
-
-      const rotX = p * 15 + hoverTiltRef.current.x;
-      const rotY = p * -8 + hoverTiltRef.current.y;
-      const transY = p * 24;
-      const scale = 1 - Math.abs(p) * 0.06;
-
-      card.style.transform = `perspective(900px) translate3d(0, ${transY.toFixed(1)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
-    };
-
-    const onScroll = () => {
-      if (!rafId) rafId = requestAnimationFrame(updateTransform);
-    };
-
-    updateTransform();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    card.__update3D = onScroll;
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
-
-  const handlePointerMove = (e) => {
-    const card = cardRef.current;
-    if (!card || !window.matchMedia('(pointer: fine)').matches) return;
-    const rect = card.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    hoverTiltRef.current = { x: -ny * 10, y: nx * 10 };
-    card.__update3D?.();
-  };
-
-  const handlePointerLeave = () => {
-    hoverTiltRef.current = { x: 0, y: 0 };
-    cardRef.current?.__update3D?.();
-  };
-
-  return (
-    <>
-      <div ref={stageRef} className="mt-12 sm:mt-16">
-        <div
-          ref={cardRef}
-          onMouseMove={handlePointerMove}
-          onMouseLeave={handlePointerLeave}
-          onClick={() => setReelOpen(true)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              setReelOpen(true);
-            }
-          }}
-          data-cursor="play"
-          className="group relative mx-auto max-w-4xl cursor-pointer overflow-hidden rounded-[24px] border border-white/15 bg-[#0b0b0f] shadow-[0_32px_90px_rgba(0,0,0,0.85)] will-change-transform transition-[border-color,box-shadow] duration-300 hover:border-[#FF5E14]/60 hover:shadow-[0_32px_95px_rgba(255,94,20,0.22)]"
-        >
-          <div className="relative aspect-video w-full overflow-hidden rounded-[24px]">
-            <video
-              src={`${assetUrl('/demo-reel.mp4')}#t=0.2`}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="h-full w-full object-cover"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070709]/65 via-transparent to-black/25" />
-
-            {/* Top-right PLAY REEL pill (Framer-inspired) */}
-            <div className="pointer-events-none absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#070709] shadow-[0_8px_24px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-105">
-              <Play className="h-3 w-3 fill-[#070709]" />
-              Play Reel
-            </div>
-
-            <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-white/80">
-              <span className="font-mono-tech uppercase tracking-widest text-[10px] sm:text-[11px]">
-                Showreel • 3D Scroll Stage
-              </span>
-              <span className="hidden font-mono-tech text-[11px] text-white/55 sm:inline">
-                Click for Full Sound
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {reelOpen && (
-        <div
-          onClick={() => setReelOpen(false)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xl"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 bg-[#0b0b0f] shadow-[0_30px_90px_rgba(0,0,0,0.95)]"
-          >
-            <button
-              type="button"
-              onClick={() => setReelOpen(false)}
-              aria-label="Close showreel"
-              className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white transition-colors hover:bg-[#FF5E14]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            <video
-              src={assetUrl('/demo-reel.mp4')}
-              controls
-              autoPlay
-              playsInline
-              className="aspect-video w-full bg-black"
-            />
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
 
 export default function HeroSection() {
   const heroQuote = useMemo(
@@ -274,11 +133,8 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* 3D Scroll-Rotating Showreel Video */}
-        <Scroll3DShowreel />
-
         {/* Interactive NLE Timeline Showcase Card (Inspired by Reference 2) */}
-        <div className="mt-12">
+        <div className="mt-14">
           <Tilt3DCard
             maxTilt={4}
             className="rounded-3xl border border-white/12 bg-[#0d0d12]/90 p-4 sm:p-6 shadow-[0_24px_80px_rgba(0,0,0,0.75)] backdrop-blur-xl"
