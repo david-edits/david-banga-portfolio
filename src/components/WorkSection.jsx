@@ -113,7 +113,7 @@ function ProjectVideoCard({ project, onOpen }) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={() => onOpen(project)}
-      className="group overflow-hidden rounded-3xl border border-white/12 bg-[#0d0d12] p-3 shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-all duration-300 hover:border-[#FF5E14]/60 hover:shadow-[0_0_50px_rgba(255,94,20,0.32)]"
+      className="group overflow-hidden rounded-3xl border border-white/12 bg-[#0d0d12] p-3 shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-[border-color,box-shadow] duration-300 hover:border-[#FF5E14]/60 hover:shadow-[0_0_50px_rgba(255,94,20,0.32)]"
     >
       <div ref={cardRef} className={`relative ${project.aspect} w-full overflow-hidden rounded-2xl bg-[#0e0e14]`}>
         <video
@@ -122,7 +122,7 @@ function ProjectVideoCard({ project, onOpen }) {
           muted
           loop
           playsInline
-          preload={inView ? 'auto' : 'none'}
+          preload={hovered ? 'auto' : inView ? 'metadata' : 'none'}
           onLoadedMetadata={(e) => {
             if (e.currentTarget.currentTime === 0) {
               e.currentTarget.currentTime = 0.15;

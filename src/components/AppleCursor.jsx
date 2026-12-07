@@ -9,6 +9,8 @@ import { Play, Sparkles, MoveHorizontal } from 'lucide-react';
 export default function AppleCursor() {
   const outerRef = useRef(null);
   const dotRef = useRef(null);
+  const visibleRef = useRef(false);
+  const modeRef = useRef('default');
   const [cursorMode, setCursorMode] = useState('default');
   const [isPressed, setIsPressed] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
@@ -22,37 +24,53 @@ export default function AppleCursor() {
     const dot = { x: mouse.x, y: mouse.y };
     let rafId = 0;
 
+    const setModeIfChanged = (next) => {
+      if (modeRef.current !== next) {
+        modeRef.current = next;
+        setCursorMode(next);
+      }
+    };
+
     const handleMouseMove = (e) => {
       mouse.x = e.clientX;
       mouse.y = e.clientY;
-      if (!isVisible) setIsVisible(true);
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setIsVisible(true);
+      }
 
       const target = e.target;
       if (!target || !(target instanceof Element)) return;
 
       const customEl = target.closest('[data-cursor]');
       if (customEl) {
-        setCursorMode(customEl.getAttribute('data-cursor') || 'default');
+        setModeIfChanged(customEl.getAttribute('data-cursor') || 'default');
         return;
       }
 
       if (target.closest('input, textarea, select')) {
-        setCursorMode('text');
+        setModeIfChanged('text');
         return;
       }
 
       if (target.closest('a, button, [role="button"]')) {
-        setCursorMode('link');
+        setModeIfChanged('link');
         return;
       }
 
-      setCursorMode('default');
+      setModeIfChanged('default');
     };
 
     const handleMouseDown = () => setIsPressed(true);
     const handleMouseUp = () => setIsPressed(false);
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    const handleMouseLeave = () => {
+      visibleRef.current = false;
+      setIsVisible(false);
+    };
+    const handleMouseEnter = () => {
+      visibleRef.current = true;
+      setIsVisible(true);
+    };
 
     const tick = () => {
       pos.x += (mouse.x - pos.x) * 0.22;
@@ -85,7 +103,7 @@ export default function AppleCursor() {
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, [isVisible]);
+  }, []);
 
   if (!isVisible) return null;
 

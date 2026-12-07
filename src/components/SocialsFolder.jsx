@@ -9,10 +9,13 @@ import { SOCIAL_LINKS } from '../data/socials';
  */
 export default function SocialsFolder() {
   const stageRef = useRef(null);
+  const folderRef = useRef(null);
+  const glareRef = useRef(null);
+  const orbitRafRef = useRef(0);
+  const pendingOrbitRef = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [orbit, setOrbit] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 640);
@@ -59,21 +62,45 @@ export default function SocialsFolder() {
 
   const handleMouseMove = (e) => {
     if (!isFineHover()) return;
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
+    pendingOrbitRef.current = { clientX: e.clientX, clientY: e.clientY };
+    if (orbitRafRef.current) return;
 
-    const ry = (px - 0.5) * 48;
-    const rx = (0.5 - py) * 34;
+    orbitRafRef.current = requestAnimationFrame(() => {
+      orbitRafRef.current = 0;
+      const coords = pendingOrbitRef.current;
+      const el = stageRef.current;
+      if (!coords || !el) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = (coords.clientX - rect.left) / rect.width;
+      const py = (coords.clientY - rect.top) / rect.height;
 
-    setOrbit({ rx, ry, gx: px * 100, gy: py * 100 });
+      const ry = (px - 0.5) * 48;
+      const rx = (0.5 - py) * 34;
+
+      if (folderRef.current) {
+        folderRef.current.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      }
+      if (glareRef.current) {
+        glareRef.current.style.background = `radial-gradient(circle 220px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, rgba(255, 94, 20, 0.25), rgba(255,255,255,0.04) 55%, transparent 80%)`;
+      }
+    });
   };
 
   const handleMouseLeave = () => {
+    if (orbitRafRef.current) {
+      cancelAnimationFrame(orbitRafRef.current);
+      orbitRafRef.current = 0;
+    }
+    pendingOrbitRef.current = null;
     setHovered(false);
-    setOrbit({ rx: 0, ry: 0, gx: 50, gy: 50 });
+    if (folderRef.current) {
+      folderRef.current.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    }
+    if (glareRef.current) {
+      glareRef.current.style.background =
+        'radial-gradient(circle 220px at 50% 50%, rgba(255, 94, 20, 0.25), rgba(255,255,255,0.04) 55%, transparent 80%)';
+    }
   };
 
   return (
@@ -93,14 +120,15 @@ export default function SocialsFolder() {
       >
         {/* Orbiting & Floating 3D Folder */}
         <div
+          ref={folderRef}
           onClick={() => setPinned((v) => !v)}
           data-cursor="inspect"
-          className={`relative cursor-pointer preserve-3d ${isOpen ? '' : 'animate-float-air'}`}
+          className={`relative cursor-pointer preserve-3d will-change-transform ${isOpen ? '' : 'animate-float-air'}`}
           style={{
-            transform: `rotateX(${orbit.rx.toFixed(2)}deg) rotateY(${orbit.ry.toFixed(2)}deg)`,
+            transform: 'rotateX(0deg) rotateY(0deg)',
             transition: hovered
-              ? 'transform 140ms cubic-bezier(0.22, 1, 0.36, 1)'
-              : 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
+              ? 'transform 90ms linear'
+              : 'transform 550ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
           {/* Back Transparent Liquid-Glass Folder Plate */}
@@ -113,10 +141,12 @@ export default function SocialsFolder() {
 
             {/* Specular Liquid Refraction */}
             <div
+              ref={glareRef}
               className="pointer-events-none absolute inset-0 rounded-3xl transition-opacity duration-300"
               style={{
                 opacity: isOpen ? 1 : 0.35,
-                background: `radial-gradient(circle 220px at ${orbit.gx}% ${orbit.gy}%, rgba(255, 94, 20, 0.25), rgba(255,255,255,0.04) 55%, transparent 80%)`,
+                background:
+                  'radial-gradient(circle 220px at 50% 50%, rgba(255, 94, 20, 0.25), rgba(255,255,255,0.04) 55%, transparent 80%)',
               }}
             />
 

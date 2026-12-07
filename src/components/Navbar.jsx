@@ -173,7 +173,7 @@ export default function Navbar({ currentRoute = '/', onNavigate, theme = 'dark',
             isFullBar ? 'max-w-[235px] sm:max-w-[260px] lg:max-w-5xl' : 'max-w-[230px] sm:max-w-[245px]'
           }`}
         >
-          <nav className="flex w-full items-center justify-between overflow-hidden rounded-full border border-white/15 bg-[#0c0c10]/80 px-3.5 py-2 backdrop-blur-2xl shadow-[0_14px_45px_rgba(0,0,0,0.7)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+          <nav className="flex w-full items-center justify-between overflow-hidden rounded-full border border-white/15 bg-[#0c0c10]/80 px-3.5 py-2 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.7)] transition-[box-shadow,background-color,border-color] duration-300">
             {/* Brand */}
             <a
               href="#home"

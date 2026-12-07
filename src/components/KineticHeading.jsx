@@ -36,11 +36,23 @@ export default function KineticHeading({
 
     const glyphs = spans.map((el) => ({
       el,
+      cx: 0,
+      cy: 0,
       x: 0,
       y: 0,
       vx: 0,
       vy: 0,
     }));
+
+    let rectsDirty = true;
+    const measureGlyphs = () => {
+      for (const g of glyphs) {
+        const r = g.el.getBoundingClientRect();
+        g.cx = r.left + r.width * 0.5 - g.x;
+        g.cy = r.top + r.height * 0.5 - g.y;
+      }
+      rectsDirty = false;
+    };
 
     let pointerX = -9999;
     let pointerY = -9999;
@@ -53,6 +65,7 @@ export default function KineticHeading({
     let lastFrame = performance.now();
 
     const startLoop = () => {
+      if (rectsDirty) measureGlyphs();
       if (running) return;
       running = true;
       lastFrame = performance.now();
@@ -62,6 +75,7 @@ export default function KineticHeading({
     const tick = (now) => {
       const dt = Math.min((now - lastFrame) / 1000, 0.033);
       lastFrame = now;
+      if (rectsDirty && isNear) measureGlyphs();
 
       let anyMoving = false;
 
@@ -70,11 +84,8 @@ export default function KineticHeading({
         let targetY = 0;
 
         if (isNear) {
-          const rect = g.el.getBoundingClientRect();
-          const cx = rect.left + rect.width * 0.5 - g.x;
-          const cy = rect.top + rect.height * 0.5 - g.y;
-          const dx = cx - pointerX;
-          const dy = cy - pointerY;
+          const dx = g.cx - pointerX;
+          const dy = g.cy - pointerY;
           const dist = Math.hypot(dx, dy);
 
           if (dist < reach && dist > 0.01) {
@@ -168,13 +179,21 @@ export default function KineticHeading({
       startLoop();
     };
 
+    const markDirty = () => {
+      rectsDirty = true;
+    };
+
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('click', onClick);
+    window.addEventListener('scroll', markDirty, { passive: true });
+    window.addEventListener('resize', markDirty, { passive: true });
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('click', onClick);
+      window.removeEventListener('scroll', markDirty);
+      window.removeEventListener('resize', markDirty);
     };
   }, [segments]);
 

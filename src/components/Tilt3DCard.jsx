@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 const FLAT_TRANSFORM = 'perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
 
 /**
  * Interactive 3D depth card with smooth perspective tilt & dynamic specular glare.
- * Always resets cleanly back to 0deg on leave, fast pointer flick, or scroll.
+ * Driven via direct DOM refs + rAF (zero React re-renders on mousemove) and resets cleanly.
  */
 export default function Tilt3DCard({
   children,
@@ -16,37 +16,47 @@ export default function Tilt3DCard({
   ...props
 }) {
   const cardRef = useRef(null);
+  const glareRef = useRef(null);
   const isTiltedRef = useRef(false);
-  const [transform, setTransform] = useState(FLAT_TRANSFORM);
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
+  const pendingRef = useRef(null);
+  const rafRef = useRef(0);
 
   const resetTilt = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    pendingRef.current = null;
     if (!isTiltedRef.current) return;
     isTiltedRef.current = false;
-    setTransform(FLAT_TRANSFORM);
-    setGlare((prev) => ({ ...prev, opacity: 0 }));
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+      cardRef.current.style.transform = FLAT_TRANSFORM;
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '0';
+    }
   }, []);
 
-  // Guarantee reset even if mouseleave is missed (e.g., scrolling while hovering or fast flick)
   useEffect(() => {
-    const checkBounds = (clientX, clientY) => {
+    const checkBounds = (e) => {
       if (!isTiltedRef.current || !cardRef.current) return;
       const r = cardRef.current.getBoundingClientRect();
-      if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) {
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
         resetTilt();
       }
     };
 
-    const onDocMove = (e) => checkBounds(e.clientX, e.clientY);
     const onScroll = () => resetTilt();
     const onBlur = () => resetTilt();
 
-    window.addEventListener('pointermove', onDocMove, { passive: true });
+    window.addEventListener('pointermove', checkBounds, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('blur', onBlur);
 
     return () => {
-      window.removeEventListener('pointermove', onDocMove);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('pointermove', checkBounds);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('blur', onBlur);
     };
@@ -54,20 +64,32 @@ export default function Tilt3DCard({
 
   const handleMouseMove = (e) => {
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const el = cardRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
+    pendingRef.current = { clientX: e.clientX, clientY: e.clientY };
+    if (rafRef.current) return;
 
-    const rotateY = (px - 0.5) * (maxTilt * 2);
-    const rotateX = (0.5 - py) * (maxTilt * 2);
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const coords = pendingRef.current;
+      const el = cardRef.current;
+      if (!coords || !el) return;
 
-    isTiltedRef.current = true;
-    setTransform(
-      `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`
-    );
-    setGlare({ x: px * 100, y: py * 100, opacity: 1 });
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = (coords.clientX - rect.left) / rect.width;
+      const py = (coords.clientY - rect.top) / rect.height;
+
+      const rotateY = (px - 0.5) * (maxTilt * 2);
+      const rotateX = (0.5 - py) * (maxTilt * 2);
+
+      isTiltedRef.current = true;
+      el.style.transition = 'transform 60ms linear';
+      el.style.transform = `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+
+      if (glareRef.current) {
+        glareRef.current.style.opacity = '1';
+        glareRef.current.style.background = `radial-gradient(circle 280px at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, ${glareColor}, transparent 70%)`;
+      }
+    });
   };
 
   const handleMouseLeave = (e) => {
@@ -82,20 +104,15 @@ export default function Tilt3DCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onPointerLeave={resetTilt}
-      style={{
-        transform,
-        transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
-      }}
+      style={{ transform: FLAT_TRANSFORM }}
       className={`relative preserve-3d will-change-transform ${className}`}
       {...props}
     >
       {/* Dynamic 3D specular glare layer */}
       <div
+        ref={glareRef}
         className="pointer-events-none absolute inset-0 z-20 rounded-[inherit] transition-opacity duration-300"
-        style={{
-          opacity: glare.opacity,
-          background: `radial-gradient(circle 280px at ${glare.x}% ${glare.y}%, ${glareColor}, transparent 70%)`,
-        }}
+        style={{ opacity: 0 }}
       />
       {children}
     </div>

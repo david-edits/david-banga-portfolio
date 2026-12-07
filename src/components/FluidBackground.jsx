@@ -15,11 +15,11 @@ export default function FluidBackground({ theme = 'dark' }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Render at half resolution on mobile so GPU fill-rate stays ultra-smooth during touch scrolling
-    const isMobile = window.innerWidth < 768;
-    const scale = isMobile ? 0.5 : 1;
-    let width = (canvas.width = Math.floor(window.innerWidth * scale));
-    let height = (canvas.height = Math.floor(window.innerHeight * scale));
+    // Render at reduced resolution so GPU fill-rate stays ultra-smooth during scroll & glass blur
+    const getScale = () => (window.innerWidth < 768 ? 0.35 : 0.45);
+    let scale = getScale();
+    let width = (canvas.width = Math.max(1, Math.floor(window.innerWidth * scale)));
+    let height = (canvas.height = Math.max(1, Math.floor(window.innerHeight * scale)));
     let rafId = 0;
 
     const pointer = {
@@ -73,14 +73,14 @@ export default function FluidBackground({ theme = 'dark' }) {
     ];
 
     const handleResize = () => {
-      const s = window.innerWidth < 768 ? 0.5 : 1;
-      width = canvas.width = Math.floor(window.innerWidth * s);
-      height = canvas.height = Math.floor(window.innerHeight * s);
+      scale = getScale();
+      width = canvas.width = Math.max(1, Math.floor(window.innerWidth * scale));
+      height = canvas.height = Math.max(1, Math.floor(window.innerHeight * scale));
     };
 
     const handleMouseMove = (e) => {
-      pointer.tx = e.clientX;
-      pointer.ty = e.clientY;
+      pointer.tx = e.clientX * scale;
+      pointer.ty = e.clientY * scale;
     };
 
     window.addEventListener('resize', handleResize);
@@ -88,6 +88,10 @@ export default function FluidBackground({ theme = 'dark' }) {
 
     let t = 0;
     const render = () => {
+      if (document.hidden) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
       t += 1;
       pointer.x += (pointer.tx - pointer.x) * 0.045;
       pointer.y += (pointer.ty - pointer.y) * 0.045;

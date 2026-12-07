@@ -96,7 +96,7 @@ export default function HeroSection() {
             <Tilt3DCard
               maxTilt={10}
               data-cursor="inspect"
-              className="mx-auto w-full max-w-[340px] sm:max-w-md rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.08] to-[#0c0c10]/95 p-3 shadow-[0_30px_80px_rgba(0,0,0,0.85)] transition-all duration-300 hover:border-[#FF5E14]/60 hover:shadow-[0_0_55px_rgba(255,94,20,0.35)]"
+              className="mx-auto w-full max-w-[340px] sm:max-w-md rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.08] to-[#0c0c10]/95 p-3 shadow-[0_30px_80px_rgba(0,0,0,0.85)] transition-[border-color,box-shadow] duration-300 hover:border-[#FF5E14]/60 hover:shadow-[0_0_55px_rgba(255,94,20,0.35)]"
             >
               <div className="relative overflow-hidden rounded-2xl bg-[#0b0b0f]">
                 <img
