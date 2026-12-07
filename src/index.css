@@ -358,3 +358,185 @@ input[type='range'].mixer-slider::-webkit-slider-thumb:hover {
   transform-origin: top center;
   animation: spidey-pendulum 1.2s ease-in-out infinite;
 }
+
+/* ============================================================================
+   APPLE-INSPIRED LIGHT MODE THEME (html.light)
+   Responsive across Desktop, Tablet & Mobile; preserves #FF5E14 accents
+   and keeps video stages / dark overlays / modals cinema-dark.
+   ============================================================================ */
+html.light {
+  background-color: #f5f4f0;
+  color: #111116;
+  color-scheme: light;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #eeede8;
+}
+
+html.light body,
+html.light .bg-\[\#070709\] {
+  background-color: #f5f4f0 !important;
+  color: #111116;
+}
+
+html.light .bg-\[\#050507\]\/85 {
+  background-color: rgba(255, 255, 255, 0.86) !important;
+}
+
+/* Elevated Apple Liquid Glass cards & surfaces */
+html.light .bg-\[\#0c0c10\]\/80,
+html.light .bg-\[\#0c0c10\]\/85,
+html.light .bg-\[\#0d0d12\]\/90,
+html.light .bg-\[\#0d0d13\]\/92,
+html.light .bg-\[\#0e0e12\]\/90,
+html.light .bg-\[\#0e0e13\]\/90,
+html.light .bg-\[\#0d0d14\],
+html.light .bg-\[\#111118\],
+html.light .bg-\[\#101016\],
+html.light .bg-\[\#09090d\]\/95,
+html.light .bg-\[\#0a0a0f\]\/90 {
+  background-color: rgba(255, 255, 255, 0.84) !important;
+  box-shadow: 0 18px 46px rgba(17, 17, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+html.light .bg-white\/\[0\.03\],
+html.light .bg-white\/\[0\.04\],
+html.light .bg-white\/\[0\.05\],
+html.light .bg-white\/\[0\.06\],
+html.light .bg-white\/\[0\.08\],
+html.light .bg-white\/5,
+html.light .bg-white\/10 {
+  background-color: rgba(17, 17, 22, 0.045) !important;
+}
+
+html.light .from-white\/\[0\.08\].to-\[\#0c0c10\]\/95,
+html.light .from-white\/\[0\.06\].to-\[\#0c0c10\]\/95 {
+  --tw-gradient-from: rgba(255, 255, 255, 0.92) !important;
+  --tw-gradient-to: rgba(246, 244, 239, 0.96) !important;
+  box-shadow: 0 22px 54px rgba(17, 17, 22, 0.1) !important;
+}
+
+/* Hairline borders */
+html.light .border-white\/10,
+html.light .border-white\/12,
+html.light .border-white\/15,
+html.light .border-white\/20 {
+  border-color: rgba(17, 17, 22, 0.11) !important;
+}
+
+/* Crisp typography ink hierarchy */
+html.light .text-white {
+  color: #111116 !important;
+}
+html.light .text-white\/95,
+html.light .text-white\/90,
+html.light .text-white\/85,
+html.light .text-white\/80 {
+  color: rgba(17, 17, 22, 0.88) !important;
+}
+html.light .text-white\/75,
+html.light .text-white\/70,
+html.light .text-white\/65,
+html.light .text-white\/60 {
+  color: rgba(17, 17, 22, 0.68) !important;
+}
+html.light .text-white\/55,
+html.light .text-white\/50,
+html.light .text-white\/45,
+html.light .text-white\/40 {
+  color: rgba(17, 17, 22, 0.54) !important;
+}
+
+/* Rich light-mode NLE track & status pill contrast */
+html.light .text-emerald-300 {
+  color: #047857 !important;
+}
+html.light .text-purple-200 {
+  color: #6d28d9 !important;
+}
+html.light .text-sky-200 {
+  color: #0369a1 !important;
+}
+html.light .text-\[\#ffb085\] {
+  color: #c2410c !important;
+}
+
+/* Inputs & placeholders in Contact & Chatbot */
+html.light input,
+html.light textarea,
+html.light select {
+  color: #111116 !important;
+}
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: rgba(17, 17, 22, 0.42) !important;
+}
+
+/* Preserve white text on orange CTAs, video cards, dark hero overlays, & modals */
+html.light .bg-\[\#FF5E14\],
+html.light .bg-\[\#FF5E14\] *,
+html.light .bg-\[\#FF5E14\]\/85,
+html.light .bg-\[\#FF5E14\]\/85 *,
+html.light .from-\[\#FF5E14\],
+html.light .from-\[\#FF5E14\] *,
+html.light .bg-black\/70,
+html.light .bg-black\/70 *,
+html.light .bg-black\/75,
+html.light .bg-black\/75 *,
+html.light .bg-black\/80,
+html.light .bg-black\/80 *,
+html.light .bg-black\/85,
+html.light .bg-black\/85 *,
+html.light .bg-black\/65,
+html.light .bg-black\/65 *,
+html.light .aspect-video .text-white,
+html.light .aspect-\[9\/16\] .text-white,
+html.light .aspect-video .text-white\/90,
+html.light .aspect-\[9\/16\] .text-white\/90,
+html.light .aspect-video .text-white\/85,
+html.light .aspect-\[9\/16\] .text-white\/85,
+html.light .aspect-video .text-white\/80,
+html.light .aspect-\[9\/16\] .text-white\/80,
+html.light .aspect-video .text-white\/70,
+html.light .aspect-\[9\/16\] .text-white\/70 {
+  color: #ffffff !important;
+}
+
+html.light .bg-black\/65,
+html.light .bg-black\/70,
+html.light .bg-black\/75,
+html.light .bg-black\/80 {
+  background-color: rgba(12, 12, 16, 0.78) !important;
+}
+
+html.light .bg-black\/85 {
+  background-color: rgba(10, 10, 14, 0.88) !important;
+}
+
+/* Keep IntroOverlay cinema dark even if Light Mode is saved */
+html.light .z-\[200\],
+html.light .z-\[200\] * {
+  color: #ffffff !important;
+}
+html.light .z-\[200\] {
+  background-color: #070709 !important;
+}
+
+/* SpideyGreeter visibility in Light Mode */
+html.light .spidey-web {
+  background: linear-gradient(to bottom, rgba(17, 17, 22, 0.18), rgba(17, 17, 22, 0.58)) !important;
+}
+html.light .spidey-greeting {
+  color: #111116 !important;
+  filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.9)) !important;
+}
+
+/* AppleCursor crisp visibility in Light Mode */
+html.light .z-\[9999\] .border-white\/45,
+html.light .z-\[9999\] .border-white\/60 {
+  border-color: rgba(17, 17, 22, 0.45) !important;
+}
+html.light .z-\[9999\] .bg-white {
+  background-color: #111116 !important;
+}

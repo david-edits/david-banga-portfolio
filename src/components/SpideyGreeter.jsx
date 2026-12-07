@@ -106,7 +106,7 @@ export default function SpideyGreeter({ active = true }) {
         className="relative flex flex-col items-center will-change-transform"
       >
         {/* Single continuous silk web strand passing behind the z-[60] navbar */}
-        <div className="h-8 w-[1.5px] bg-gradient-to-b from-white/45 via-white/80 to-white/75 sm:h-10" />
+        <div className="spidey-web h-8 w-[1.5px] bg-gradient-to-b from-white/45 via-white/80 to-white/75 sm:h-10" />
 
         {/* Generated Transparent PNG Mascot + plain "Hi, buddy" text */}
         <div className="relative -mt-1 flex items-center">
@@ -122,7 +122,7 @@ export default function SpideyGreeter({ active = true }) {
               transform: showText ? 'translateX(0px)' : 'translateX(-6px)',
               transition: 'opacity 280ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
-            className="absolute left-full -ml-2 mt-4 whitespace-nowrap text-[13px] font-semibold tracking-tight text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+            className="spidey-greeting absolute left-full -ml-2 mt-4 whitespace-nowrap text-[13px] font-semibold tracking-tight text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
           >
             Hi, buddy
           </span>

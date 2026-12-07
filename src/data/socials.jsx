@@ -54,8 +54,8 @@ export function BehanceLogo({ className = 'h-5 w-5' }) {
 export const SOCIAL_LINKS = [
   {
     name: 'Instagram',
-    handle: '@davidbanga',
-    href: 'https://instagram.com/',
+    handle: '@_davidbanga',
+    href: 'https://www.instagram.com/_davidbanga/',
     icon: InstagramLogo,
   },
   {
@@ -67,7 +67,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'LinkedIn',
     handle: 'David Banga',
-    href: 'https://linkedin.com/',
+    href: 'https://www.linkedin.com/in/david-banga-4b6787397?utm_source=share_via&utm_content=profile&utm_medium=member_android',
     icon: LinkedInLogo,
   },
 ];

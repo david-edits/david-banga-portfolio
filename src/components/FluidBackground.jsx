@@ -4,8 +4,10 @@ import { useEffect, useRef } from 'react';
  * Interactive liquid-fluid plasma & aurora background.
  * Renders smooth, flowing organic fluid waves & mouse-reactive energy trails at 60fps.
  */
-export default function FluidBackground() {
+export default function FluidBackground({ theme = 'dark' }) {
   const canvasRef = useRef(null);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -90,11 +92,13 @@ export default function FluidBackground() {
       pointer.x += (pointer.tx - pointer.x) * 0.045;
       pointer.y += (pointer.ty - pointer.y) * 0.045;
 
-      // Deep obsidian base
-      ctx.fillStyle = '#070709';
+      const isLight = themeRef.current === 'light';
+
+      // Base canvas
+      ctx.fillStyle = isLight ? '#f5f4f0' : '#070709';
       ctx.fillRect(0, 0, width, height);
 
-      ctx.globalCompositeOperation = 'screen';
+      ctx.globalCompositeOperation = isLight ? 'source-over' : 'screen';
 
       const maxDim = Math.max(width, height);
 
@@ -109,9 +113,15 @@ export default function FluidBackground() {
         const radius = b.r * maxDim;
 
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, b.colorA);
-        grad.addColorStop(0.55, b.colorA.replace(/[\d.]+\)$/, '0.05)'));
-        grad.addColorStop(1, b.colorB);
+        if (isLight) {
+          grad.addColorStop(0, b.colorA.replace(/[\d.]+\)$/, '0.13)'));
+          grad.addColorStop(0.55, b.colorA.replace(/[\d.]+\)$/, '0.04)'));
+          grad.addColorStop(1, b.colorB);
+        } else {
+          grad.addColorStop(0, b.colorA);
+          grad.addColorStop(0.55, b.colorA.replace(/[\d.]+\)$/, '0.05)'));
+          grad.addColorStop(1, b.colorB);
+        }
 
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -128,8 +138,8 @@ export default function FluidBackground() {
         pointer.y,
         maxDim * 0.26
       );
-      cursorGrad.addColorStop(0, 'rgba(255, 108, 36, 0.16)');
-      cursorGrad.addColorStop(0.5, 'rgba(255, 94, 20, 0.05)');
+      cursorGrad.addColorStop(0, isLight ? 'rgba(255, 94, 20, 0.11)' : 'rgba(255, 108, 36, 0.16)');
+      cursorGrad.addColorStop(0.5, isLight ? 'rgba(255, 94, 20, 0.03)' : 'rgba(255, 94, 20, 0.05)');
       cursorGrad.addColorStop(1, 'rgba(255, 94, 20, 0)');
       ctx.fillStyle = cursorGrad;
       ctx.beginPath();

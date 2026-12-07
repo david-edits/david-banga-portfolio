@@ -30,8 +30,29 @@ function getNormalizedRoute() {
 export default function App() {
   const lenisRef = useRef(null);
   const [route, setRoute] = useState(getNormalizedRoute);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('david_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [introBlurred, setIntroBlurred] = useState(() => getNormalizedRoute() === '/');
   const [introDone, setIntroDone] = useState(() => getNormalizedRoute() !== '/');
+
+  useEffect(() => {
+    const isLight = theme === 'light';
+    document.documentElement.classList.toggle('light', isLight);
+    try {
+      localStorage.setItem('david_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
 
   const handleIntroReveal = useCallback(() => setIntroBlurred(false), []);
   const handleIntroDone = useCallback(() => {
@@ -130,9 +151,9 @@ export default function App() {
         <IntroOverlay onReveal={handleIntroReveal} onDone={handleIntroDone} />
       )}
       <SpideyGreeter active={route === '/' && introDone} />
-      <FluidBackground />
+      <FluidBackground theme={theme} />
       <AppleCursor />
-      <Navbar currentRoute={route} onNavigate={navigateTo} />
+      <Navbar currentRoute={route} onNavigate={navigateTo} theme={theme} onToggleTheme={toggleTheme} />
 
       <main
         style={

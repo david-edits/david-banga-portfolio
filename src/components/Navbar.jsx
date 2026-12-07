@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Menu, X, Film, Folder, FolderOpen } from 'lucide-react';
 import { SOCIAL_LINKS } from '../data/socials';
 import { assetUrl } from '../utils/assetUrl';
+import ThemeLiquidToggle from './ThemeLiquidToggle';
 
 const NAV_LINKS = [
   { id: 'home', label: 'Home', href: '#home' },
@@ -24,7 +25,7 @@ const SECTION_LABELS = {
   contact: 'Contact',
 };
 
-export default function Navbar({ currentRoute = '/', onNavigate }) {
+export default function Navbar({ currentRoute = '/', onNavigate, theme = 'dark', onToggleTheme }) {
   const [open, setOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [socialsOpen, setSocialsOpen] = useState(false);
@@ -159,13 +160,13 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
 
   return (
     <>
-      <header className="fixed top-4 left-0 right-0 z-[60] flex items-center justify-center px-4 sm:px-6 pointer-events-none">
+      <header className="fixed top-4 left-0 right-0 z-[60] flex items-center justify-center gap-2 px-3 sm:px-6 pointer-events-none">
         {/* Main Navbar / Dynamic Island: on Mobile & Tablet (< lg) stays a smooth consistent Dynamic Island pill; Desktop (lg+) stays untouched */}
         <div
           onMouseEnter={handleNavEnter}
           onMouseLeave={handleNavLeave}
           className={`pointer-events-auto flex justify-center transition-[max-width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] w-full ${
-            isFullBar ? 'max-w-[260px] lg:max-w-5xl' : 'max-w-[245px]'
+            isFullBar ? 'max-w-[235px] sm:max-w-[260px] lg:max-w-5xl' : 'max-w-[230px] sm:max-w-[245px]'
           }`}
         >
           <nav className="flex w-full items-center justify-between overflow-hidden rounded-full border border-white/15 bg-[#0c0c10]/80 px-3.5 py-2 backdrop-blur-2xl shadow-[0_14px_45px_rgba(0,0,0,0.7)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
@@ -371,6 +372,11 @@ export default function Navbar({ currentRoute = '/', onNavigate }) {
               })}
             </div>
           </div>
+        </div>
+
+        {/* Apple Liquid Glass Dark / Light Toggle Pill — always visible on Mobile, Tablet & Desktop */}
+        <div className="pointer-events-auto shrink-0">
+          <ThemeLiquidToggle theme={theme} onToggle={onToggleTheme} />
         </div>
       </header>
 
