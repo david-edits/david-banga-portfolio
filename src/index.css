@@ -385,19 +385,33 @@ html.light .bg-\[\#050507\]\/85 {
 }
 
 /* Elevated Apple Liquid Glass cards & surfaces */
+html.light .bg-\[\#08080b\],
 html.light .bg-\[\#0c0c10\]\/80,
 html.light .bg-\[\#0c0c10\]\/85,
+html.light .bg-\[\#0c0c10\]\/92,
+html.light .bg-\[\#0d0d12\],
 html.light .bg-\[\#0d0d12\]\/90,
+html.light .bg-\[\#0d0d12\]\/95,
+html.light .bg-\[\#0d0d13\],
 html.light .bg-\[\#0d0d13\]\/92,
 html.light .bg-\[\#0e0e12\]\/90,
 html.light .bg-\[\#0e0e13\]\/90,
 html.light .bg-\[\#0d0d14\],
+html.light .bg-\[\#0e0e14\],
+html.light .bg-\[\#100d0c\],
 html.light .bg-\[\#111118\],
-html.light .bg-\[\#101016\],
+html.light .bg-\[\#101016\]\/85,
+html.light .bg-\[\#14141a\],
+html.light .bg-\[\#161210\],
 html.light .bg-\[\#09090d\]\/95,
 html.light .bg-\[\#0a0a0f\]\/90 {
-  background-color: rgba(255, 255, 255, 0.84) !important;
-  box-shadow: 0 18px 46px rgba(17, 17, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 18px 46px rgba(17, 17, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+html.light select option.bg-\[\#0d0d12\] {
+  background-color: #ffffff !important;
+  color: #111116 !important;
 }
 
 html.light .bg-white\/\[0\.03\],
@@ -530,6 +544,53 @@ html.light .spidey-web {
 html.light .spidey-greeting {
   color: #111116 !important;
   filter: drop-shadow(0 2px 6px rgba(255, 255, 255, 0.9)) !important;
+}
+
+/* Light Mode animated 3D display headings (dark obsidian <-> cinema orange) */
+@keyframes display-3d-wave-light {
+  0%, 100% {
+    transform: perspective(650px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
+    color: #111116;
+  }
+  25% {
+    transform: perspective(650px) rotateX(20deg) rotateY(-12deg) translate3d(0, -4px, 18px);
+    color: #ff5e14;
+  }
+  50% {
+    transform: perspective(650px) rotateX(-8deg) rotateY(14deg) translate3d(0, 2px, 10px);
+    color: #ea580c;
+  }
+  75% {
+    transform: perspective(650px) rotateX(12deg) rotateY(-8deg) translate3d(0, -2px, 14px);
+    color: #111116;
+  }
+}
+
+@keyframes display-3d-wave-accent-light {
+  0%, 100% {
+    transform: perspective(650px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0);
+    color: #ff5e14;
+  }
+  25% {
+    transform: perspective(650px) rotateX(20deg) rotateY(-12deg) translate3d(0, -4px, 18px);
+    color: #111116;
+  }
+  50% {
+    transform: perspective(650px) rotateX(-8deg) rotateY(14deg) translate3d(0, 2px, 10px);
+    color: #ea580c;
+  }
+  75% {
+    transform: perspective(650px) rotateX(12deg) rotateY(-8deg) translate3d(0, -2px, 14px);
+    color: #ff5e14;
+  }
+}
+
+html.light .animate-display-3d {
+  animation-name: display-3d-wave-light;
+}
+
+html.light .animate-display-3d-accent {
+  animation-name: display-3d-wave-accent-light;
 }
 
 /* AppleCursor crisp visibility in Light Mode */

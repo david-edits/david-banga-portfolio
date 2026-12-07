@@ -53,7 +53,11 @@ export default function Navbar({ currentRoute = '/', onNavigate, theme = 'dark',
   const updateBubble = useCallback((id) => {
     const el = linkRefs.current[id];
     const container = listRef.current;
-    if (!el || !container) return;
+    if (!container) return;
+    if (!el) {
+      setBubbleStyle((prev) => ({ ...prev, opacity: 0 }));
+      return;
+    }
     const elRect = el.getBoundingClientRect();
     const containerRect = container.getBoundingClientRect();
     if (elRect.width === 0) return;
