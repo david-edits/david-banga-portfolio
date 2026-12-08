@@ -1,8 +1,11 @@
+import { useId } from 'react';
+
 export function InstagramLogo({ className = 'h-5 w-5' }) {
+  const gradId = useId();
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#feda75" />
           <stop offset="25%" stopColor="#fa7e1e" />
           <stop offset="55%" stopColor="#d62976" />
@@ -10,7 +13,7 @@ export function InstagramLogo({ className = 'h-5 w-5' }) {
           <stop offset="100%" stopColor="#4f5bd5" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig-grad)" />
+      <rect x="2" y="2" width="20" height="20" rx="5.5" fill={`url(#${gradId})`} />
       <rect
         x="5.5"
         y="5.5"
