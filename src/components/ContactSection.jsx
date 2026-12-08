@@ -49,7 +49,7 @@ export default function ContactSection() {
     setSubmitting(true);
     setErrorMsg('');
 
-    const [supaRes] = await Promise.allSettled([
+    const [supaRes, mailRes] = await Promise.allSettled([
       supabase.from('inquiries').insert([
         {
           name,
@@ -77,7 +77,18 @@ export default function ContactSection() {
 
     setSubmitting(false);
 
-    if (supaRes.status === 'rejected' || supaRes.value?.error) {
+    const supaOk = supaRes.status === 'fulfilled' && !supaRes.value?.error;
+    let mailOk = false;
+    if (mailRes.status === 'fulfilled' && mailRes.value?.ok) {
+      try {
+        const json = await mailRes.value.json();
+        mailOk = json?.success === 'true' || json?.success === true || mailRes.value.ok;
+      } catch {
+        mailOk = true;
+      }
+    }
+
+    if (!supaOk && !mailOk) {
       setErrorMsg('Could not send your inquiry right now. Please try again or email directly.');
       return;
     }

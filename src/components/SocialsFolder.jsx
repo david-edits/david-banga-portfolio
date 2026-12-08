@@ -134,10 +134,10 @@ export default function SocialsFolder() {
           {/* Back Transparent Liquid-Glass Folder Plate */}
           <div
             style={{ transform: 'translateZ(-16px)' }}
-            className="relative h-40 w-60 rounded-3xl border border-white/25 bg-white/[0.05] backdrop-blur-2xl shadow-[0_30px_80px_rgba(0,0,0,0.75),inset_0_1px_1px_rgba(255,255,255,0.45)] preserve-3d sm:h-44 sm:w-68"
+            className="socials-folder-back relative h-40 w-60 rounded-3xl border border-white/25 bg-white/[0.05] backdrop-blur-2xl shadow-[0_30px_80px_rgba(0,0,0,0.75),inset_0_1px_1px_rgba(255,255,255,0.45)] preserve-3d sm:h-44 sm:w-68"
           >
             {/* Liquid Folder Tab */}
-            <div className="absolute -top-4 left-0 h-6 w-24 rounded-t-2xl border-t border-l border-r border-white/25 bg-white/[0.08] backdrop-blur-2xl sm:w-28" />
+            <div className="socials-folder-tab absolute -top-4 left-0 h-6 w-24 rounded-t-2xl border-t border-l border-r border-white/25 bg-white/[0.08] backdrop-blur-2xl sm:w-28" />
 
             {/* Specular Liquid Refraction */}
             <div
@@ -193,9 +193,9 @@ export default function SocialsFolder() {
                   ? 'translateZ(26px) rotateX(-38deg) translateY(8px)'
                   : 'translateZ(18px) rotateX(0deg)',
               }}
-              className={`relative z-20 flex h-full w-full flex-col items-center justify-center rounded-3xl border border-white/30 backdrop-blur-2xl shadow-[inset_0_1px_2px_rgba(255,255,255,0.55),0_20px_50px_rgba(0,0,0,0.45)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              className={`socials-folder-flap relative z-20 flex h-full w-full flex-col items-center justify-center rounded-3xl border border-white/30 backdrop-blur-2xl shadow-[inset_0_1px_2px_rgba(255,255,255,0.55),0_20px_50px_rgba(0,0,0,0.45)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 isOpen
-                  ? 'bg-gradient-to-br from-white/[0.14] via-[#101016]/75 to-[#FF5E14]/[0.1]'
+                  ? 'socials-folder-flap-open bg-gradient-to-br from-white/[0.14] via-[#101016]/75 to-[#FF5E14]/[0.1]'
                   : 'bg-gradient-to-br from-[#191922]/95 via-[#0f0f15]/95 to-[#09090d]/95'
               }`}
             >
