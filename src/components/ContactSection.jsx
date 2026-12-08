@@ -251,8 +251,20 @@ export default function ContactSection() {
                   </div>
 
                   {errorMsg && (
-                    <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-2.5 text-xs text-red-300">
-                      {errorMsg}
+                    <div className="rounded-xl border border-red-500/35 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+                      <p>{errorMsg}</p>
+                      <a
+                        href={`mailto:${EMAIL}?subject=${encodeURIComponent(
+                          `Portfolio Inquiry: ${form.niche} (${form.name.trim() || 'Client'})`
+                        )}&body=${encodeURIComponent(
+                          `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\nNiche: ${form.niche}\n\n${form.message.trim()}`
+                        )}`}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#FF5E14] px-3.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#ff7332]"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        Send via Mail App (Pre-filled)
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
                     </div>
                   )}
 
